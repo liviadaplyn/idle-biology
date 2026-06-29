@@ -1,14 +1,15 @@
-let water = 100;
-let light = 1;
-let co2Lvs = 1;
-let photosynthesisRate = 1;
-let oxygenLvs;
-let glucose = 100;
-let minerals = 10;
-let growth = 5;
-let health = 0;
-let waterUptakeRate = 1;
+// Global variables
+let plant = new Plant("My Plant");
 let activeEvent = null; // only one event at a time
+
+let improveButton = new Button(
+  100,
+  100,
+  100,
+  60,
+  10,
+  " Improve \n G: 50 \n W: 50 "
+);
 
 // weight: higher = more common. drought(30) is 3x more likely than frost(10)
 const EVENT_POOL = [
@@ -19,10 +20,10 @@ const EVENT_POOL = [
     weight: 30,
     duration: 20000, // ms
     onStart: () => {
-      waterUptakeRate *= 0.5;
+      plant.waterRate *= 0.5;
     },
     onEnd: () => {
-      waterUptakeRate *= 2; // restore
+      plant.waterRate *= 2; // restore
     },
   },
   {
@@ -33,12 +34,12 @@ const EVENT_POOL = [
     weight: 25,
     duration: 15000,
     onStart: () => {
-      waterUptakeRate *= 2;
-      photosynthesisRate *= 0.4;
+      plant.waterRate *= 2;
+      plant.glucoseRate *= 0.4;
     },
     onEnd: () => {
-      waterUptakeRate *= 0.5;
-      photosynthesisRate /= 0.4;
+      plant.waterRate *= 0.5;
+      plant.glucoseRate /= 0.4;
     },
   },
   {
@@ -48,12 +49,12 @@ const EVENT_POOL = [
     weight: 15,
     duration: 25000,
     onStart: () => {
-      photosynthesisRate *= 0.2;
-      waterUptakeRate *= 0.3;
+      plant.glucoseRate *= 0.2;
+      plant.waterRate *= 0.3;
     },
     onEnd: () => {
-      photosynthesisRate /= 0.2;
-      waterUptakeRate /= 0.3;
+      plant.glucoseRate /= 0.2;
+      plant.waterRate /= 0.3;
     },
   },
   {
@@ -63,12 +64,12 @@ const EVENT_POOL = [
     weight: 20,
     duration: 12000,
     onStart: () => {
-      photosynthesisRate *= 1.5;
-      waterUptakeRate *= 1.3;
+      plant.glucoseRate *= 1.5;
+      plant.waterRate *= 1.3;
     },
     onEnd: () => {
-      photosynthesisRate /= 1.5;
-      waterUptakeRate /= 1.3;
+      plant.glucoseRate /= 1.5;
+      plant.waterRate /= 1.3;
     },
   },
   {
@@ -78,10 +79,10 @@ const EVENT_POOL = [
     weight: 10,
     duration: 18000,
     onStart: () => {
-      photosynthesisRate *= 0.6;
+      plant.glucoseRate *= 0.6;
     },
     onEnd: () => {
-      photosynthesisRate /= 0.6;
+      plant.glucoseRate /= 0.6;
     },
   },
   {
@@ -91,9 +92,9 @@ const EVENT_POOL = [
     weight: 10,
     duration: 10000,
     onStart: () => {
-      minerals += 200;
-      water += 200;
-      glucose += 200;
+      plant.minerals += 200;
+      plant.water += 200;
+      plant.glucose += 200;
     },
     onEnd: () => {}, // one-time bonus, nothing to undo
   },
@@ -113,20 +114,14 @@ function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
 
-let improveButton = new Button(
-  100,
-  100,
-  100,
-  60,
-  10,
-  " Improve \n G: 50 \n W: 50 "
-);
-
 function draw() {
+  // Main game loop
   background(190, 240, 200);
 
-  update();
+  // Update plant state
+  plant.update();
 
+  // Draw UI elements
   fill(90, 160, 110);
   rect(20, 20, width / 4, 40, 10); //profile
 
@@ -139,28 +134,22 @@ function draw() {
   rect((width / 4 + 30) * 2, 20, width / 4, 25, 30); //water
   fill(0);
   textAlign(LEFT, CENTER);
-  text("Health Level: " + health, 30, 35);
-  text("Glucose: " + int(glucose), width / 4 + 50, 35);
-  text("Water: " + int(water), (width / 4 + 40) * 2, 35);
+  text("Health Level: " + plant.health, 30, 35);
+  text("Glucose: " + int(plant.glucose), width / 4 + 50, 35);
+  text("Water: " + int(plant.water), (width / 4 + 40) * 2, 35);
 
   improveButton.enable();
   improveButton.draw();
 
-  rect(100, 200, growth, growth, 10); //plant growing eg
-}
-
-function update() {
-  let limitingFactor = min(light, water, co2Lvs);
-  water += (deltaTime / 1000) * waterUptakeRate;
-  glucose += (deltaTime / 1000) * photosynthesisRate;
+  rect(100, 200, plant.growth, plant.growth, 10); //plant growing as level increases
 }
 
 function mouseClicked() {
+  // Check if the improve button was clicked
   if (improveButton.isPressed(mouseX, mouseY)) {
-    health += 5;
-    growth += 5;
-    glucose -= 50;
-    water -= 50;
+    plant.growth += 5;
+    plant.glucose -= 50;
+    plant.water -= 50;
     triggerEvent();
     return;
   }
@@ -168,6 +157,7 @@ function mouseClicked() {
 
 //weighted probability event
 function weightedRandom(pool) {
+  // Calculate total weight
   let totalWeight = 0;
   for (let event of pool) {
     totalWeight += event.weight;
@@ -183,8 +173,8 @@ function weightedRandom(pool) {
 }
 
 function triggerEvent() {
-  if (health % 10 !== 0) return false;
-  if (activeEvent) return false; // don't stack events
+  // Trigger a random event from the pool, if no event is currently active
+  if (activeEvent) return false;
 
   const chosen = weightedRandom(EVENT_POOL);
   activeEvent = chosen;
@@ -203,5 +193,6 @@ function triggerEvent() {
 }
 
 function logEvent(event) {
+  // Show event details in the console
   console.log(`[EVENT] ${event.label} — ${event.description}`);
 }
