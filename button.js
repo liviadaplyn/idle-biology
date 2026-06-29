@@ -1,3 +1,6 @@
+// this class creates a button with a label and a hit box. 
+// It can be enabled or disabled, and the appearance changes depending on the state.
+
 class Button {
   constructor(x, y, w, h, corner, label) {
     //coordinate of top left hand corner
@@ -6,9 +9,12 @@ class Button {
     // width and height
     this.w = w;
     this.h = h;
-    this.corner = corner; //curved corners
-    this.label = label; //text on button
-    this.enabled = false; // enabled when needed
+    // corner radius for rounded corners
+    this.corner = corner; 
+    // label for the button
+    this.label = label; 
+    // enabled state of the button
+    this.enabled = false; 
   }
 
   draw() {
@@ -27,6 +33,7 @@ class Button {
     if (!this.enabled) return false;
     //can only be pressed if enabled
     return (
+      //hit box is the rectangle of the button with a 5 pixel margin
       mousex > this.x - 5 &&
       mousex < this.x + 5 + this.w &&
       mousey > this.y - 5 &&
@@ -45,56 +52,6 @@ class Button {
     // allows the button to be used and seen
   }
 }
-
-/** class Arrow extends Button {
-  constructor(x, y, w, h, direction, label, keyNumber) {
-    let corner = 0;
-    super(x, y, w, h, corner, label, keyNumber);
-    //calls parent class
-    this.direction = direction;
-    //direction can be left, right, up or down
-  }
-
-  draw() {
-    if (this.enabled) {
-      stroke(255);
-      strokeWeight(3);
-      fill(themeArray[index].accentColour);
-      triangle(
-        this.x,
-        this.y,
-        this.x + this.w,
-        this.y + this.h / 2,
-        this.x,
-        this.y + this.h
-      );
-    } // draws triangle button
-  }
-
-  isPressed(mousex, mousey) {
-    if (!this.enabled) return false;
-    //can only be pressed if enabled
-    
-    if (this.direction == "right") {
-      return (
-        //hit box is right of x,y coordinate
-        mousex > this.x - 5 &&
-        mousex < this.x + 5 + this.w + 5 &&
-        mousey > this.y - 5 &&
-        mousey < this.y + 5 + this.h + 5
-      )
-    }
-    if (this.direction == "left") {
-      return (
-        //hit box is left of x,y coordinate
-        mousex < this.x - 5 &&
-        mousex > this.x + 5 + this.w - 5 &&
-        mousey > this.y - 5 &&
-        mousey < this.y + 5 + this.h + 5
-      )
-    }
-  }
-} **/
 
 class Arrow extends Button {
   constructor(x, y, w, h, direction, label) {
