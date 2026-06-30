@@ -1,0 +1,71 @@
+class Upgrade extends Button {
+    constructor(x, y, givenId, givenName, givenDescription, givenZone, givenWaterCost, givenGlucoseCost, givenCostInc, givenEffect, givenMax, givenLevel){
+        super(x, y, 150, 75, 20, "Upgrade\n" + givenName + "\nG: " + givenGlucoseCost + "\nW: " + givenWaterCost);
+        this.id = givenId;
+        this.name = givenName;
+        this.description = givenDescription;
+        this.zone = givenZone;
+        this.waterCost = givenWaterCost;
+        this.glucoseCost = givenGlucoseCost;
+        this.costIncrease = givenCostInc;
+        this.effect = givenEffect;
+        this.currentLevel = 0;
+        this.maxLevel = givenMax;
+        this.unlockedLevel = givenLevel;
+        this.unLocked = false;
+    }
+    getCost() {
+        // Calculate the cost of the upgrade based on its current level and cost increase
+        return {
+            water: int(this.waterCost + (this.costIncrease * this.currentLevel)),
+            glucose: int(this.glucoseCost + (this.costIncrease * this.currentLevel))
+        };
+    }
+    isAffordable(plant) {
+        // Check if the plant has enough resources to afford the upgrade
+        const cost = this.getCost();
+        return plant.water >= cost.water && plant.glucose >= cost.glucose;
+    }
+    isUnlocked(plant) {
+        // Check if the upgrade is unlocked based on the plant's current level
+        if (plant.level >= this.unlockedLevel) {
+            this.unLocked = true;
+            this.enabled = true; 
+            // Enable the button if the upgrade is unlocked
+            return this.unLocked;
+        } else {
+            this.unLocked = false;
+            this.enabled = false; 
+            // Disable the button if the upgrade is not unlocked
+            return this.unLocked;
+        }
+    }
+    purchase(plant) {
+        // Check if the upgrade is affordable and unlocked before applying the effect
+        if (this.isAffordable(plant) && this.unLocked) {
+            // Deduct the cost from the plant's resources and apply the upgrade effect
+            const cost = this.getCost();
+            plant.water -= cost.water;
+            plant.glucose -= cost.glucose;
+            this.currentLevel++;
+            this.effect(plant); 
+            // Apply the upgrade effect to the plant
+        }
+    }
+    draw() {
+        // Draw the upgrade button and its details on the screen
+        // appearance changes depending on enabled state
+        if (this.enabled && this.unLocked) {
+            if (this.isAffordable(plant)) {
+                fill(90, 160, 110);
+            } else {
+                fill(150, 200, 170);
+            }
+            rect(this.x, this.y, this.w, this.h, this.corner);
+            fill(0);
+            textAlign(CENTER, CENTER);
+            text(this.label, this.x + this.w / 2, this.y + this.h / 2);
+            //draws button with text centered in it
+        }
+    }
+}

@@ -2,15 +2,6 @@
 let plant = new Plant("My Plant");
 let activeEvent = null; // only one event at a time
 
-let improveButton = new Button(
-  100,
-  100,
-  100,
-  60,
-  10,
-  " Improve \n G: 50 \n W: 50 "
-);
-
 function preload() {}
 
 function setup() {
@@ -50,10 +41,9 @@ function draw() {
   text("Glucose: " + int(plant.glucose), width / 4 + 50, 20 + 25/2);
   text("Water: " + int(plant.water), (width / 4 + 40) * 2, 20 + 25/2);
 
-  improveButton.enable();
-  improveButton.draw();
-
   rect(100, 200, plant.growth, plant.growth, 10); //plant growing as level increases
+
+  drawUpgrades();
 
   if (activeEvent) {
     activeEvent.drawEvent();
@@ -61,13 +51,23 @@ function draw() {
 }
 
 function mouseClicked() {
-  // Check if the improve button was clicked
-  if (improveButton.isPressed(mouseX, mouseY)) {
-    plant.growth += 5;
-    plant.glucose -= 50;
-    plant.water -= 50;
-    triggerEvent();
-    return;
+  // Check if a button was clicked and trigger the corresponding action
+  for (let i = 0; i < UPGRADE_POOL.length; i++) {
+    if (UPGRADE_POOL[i].isPressed(mouseX, mouseY)) {
+      UPGRADE_POOL[i].purchase(plant);
+      plant.growth += 5; 
+      // Increase growth when an upgrade is purchased to show visual feedback of the upgrade
+      return;
+    }
+  }
+}
+
+function drawUpgrades() {
+  // Draw the upgrade buttons on the screen
+  for (let i = 0; i < UPGRADE_POOL.length; i++) {
+    UPGRADE_POOL[i].enable();
+    UPGRADE_POOL[i].isUnlocked(plant);
+    UPGRADE_POOL[i].draw();
   }
 }
 
