@@ -1,6 +1,6 @@
 class Upgrade extends Button {
     constructor(x, y, givenId, givenName, givenDescription, givenZone, givenWaterCost, givenGlucoseCost, givenCostInc, givenEffect, givenMax, givenLevel){
-        super(x, y, 150, 75, 20, "Upgrade\n" + givenName + "\nG: " + givenGlucoseCost + "\nW: " + givenWaterCost);
+        super(x, y, 150, 75, 20, "Upgrade\n" + givenName);
         this.id = givenId;
         this.name = givenName;
         this.description = givenDescription;
@@ -17,8 +17,8 @@ class Upgrade extends Button {
     getCost() {
         // Calculate the cost of the upgrade based on its current level and cost increase
         return {
-            water: int(this.waterCost + (this.costIncrease * this.currentLevel)),
-            glucose: int(this.glucoseCost + (this.costIncrease * this.currentLevel))
+            water: int(this.waterCost * (this.costIncrease * this.currentLevel)),
+            glucose: int(this.glucoseCost * (this.costIncrease * this.currentLevel))
         };
     }
     isAffordable(plant) {
@@ -55,6 +55,7 @@ class Upgrade extends Button {
     draw() {
         // Draw the upgrade button and its details on the screen
         // appearance changes depending on enabled state
+        const cost = this.getCost();
         if (this.enabled && this.unLocked) {
             if (this.isAffordable(plant)) {
                 fill(90, 160, 110);
@@ -64,7 +65,7 @@ class Upgrade extends Button {
             rect(this.x, this.y, this.w, this.h, this.corner);
             fill(0);
             textAlign(CENTER, CENTER);
-            text(this.label, this.x + this.w / 2, this.y + this.h / 2);
+            text(this.label  + "\nG: " + cost.glucose + "\nW: " + cost.water, this.x + this.w / 2, this.y + this.h / 2);
             //draws button with text centered in it
         }
     }

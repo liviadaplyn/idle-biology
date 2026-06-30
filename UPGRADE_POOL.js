@@ -8,7 +8,7 @@ const UPGRADE_POOL = [
         "shoot", 
         40, 
         60, 
-        1.15, 
+        1.5, 
         (plant) => { 
             plant.glucoseRate *= 1.5;
             plant.transpirationRate *= 1.2; 
@@ -25,9 +25,9 @@ const UPGRADE_POOL = [
         "shoot", 
         50, 
         50, 
-        1.5, 
+        1.7, 
         (plant) => { 
-            plant.glucoseRate *= 1.7;
+            plant.glucoseRate *= 1.5;
         }, 
         100, 
         2
@@ -41,7 +41,7 @@ const UPGRADE_POOL = [
         "shoot", 
         50, 
         50, 
-        1.5, 
+        1.7, 
         (plant) => { 
             plant.glucoseRate *= 1.5;
             plant.light *= 1.5;
@@ -58,9 +58,9 @@ const UPGRADE_POOL = [
         "shoot", 
         40, 
         60, 
-        1.5, 
+        1.7, 
         (plant) => { 
-            plant.glucoseRate *= 1.8;
+            plant.glucoseRate *= 1.5;
             plant.light *= 1.5;
         }, 
         100, 
@@ -92,7 +92,7 @@ const UPGRADE_POOL = [
         "root", 
         50, 
         50, 
-        1.5, 
+        1.6, 
         (plant) => { 
             plant.waterRate *= 1.5;
             plant.mineralRate *= 1.2;
@@ -109,7 +109,7 @@ const UPGRADE_POOL = [
         "root", 
         50, 
         50, 
-        1.5, 
+        1.6, 
         (plant) => { 
             plant.waterRate *= 1.5;
             plant.mineralRate *= 1.2;
@@ -126,7 +126,7 @@ const UPGRADE_POOL = [
         "root", 
         10, 
         90, 
-        1.5, 
+        1.75, 
         (plant) => { 
             plant.mineralRate *= 1.5;
         }, 
@@ -142,7 +142,7 @@ const UPGRADE_POOL = [
         "root", 
         70, 
         30, 
-        1.5, 
+        1.4, 
         (plant) => { 
             plant.waterRate *= 1.4;
         },
@@ -158,7 +158,7 @@ const UPGRADE_POOL = [
         "root", 
         60, 
         40, 
-        1.5, 
+        1.2, 
         (plant) => { 
             plant.waterRate *= 1.2;
         }, 
@@ -174,7 +174,7 @@ const UPGRADE_POOL = [
         "shoot", 
         10, 
         90, 
-        1.5, 
+        1.3, 
         (plant) => { 
             plant.glucoseRate *= 1.3;
         }, 
@@ -190,7 +190,7 @@ const UPGRADE_POOL = [
         "root", 
         90, 
         10, 
-        1.5, 
+        1.3, 
         (plant) => { 
             plant.waterRate *= 1.2;
             plant.mineralRate *= 1.1;
