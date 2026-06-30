@@ -1,3 +1,6 @@
+// Plant class definition
+// This class encapsulates the state and behavior of a plant in the simulation
+
 class Plant {
   constructor(givenName) {
     // Initialize plant properties

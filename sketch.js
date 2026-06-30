@@ -11,95 +11,6 @@ let improveButton = new Button(
   " Improve \n G: 50 \n W: 50 "
 );
 
-// weight: higher = more common. drought(30) is 3x more likely than frost(10)
-const EVENT_POOL = [
-  {
-    id: "drought",
-    label: "🌵 Drought",
-    description: "Soil moisture critically low. Water uptake halved.",
-    weight: 30,
-    duration: 20000, // ms
-    onStart: () => {
-      plant.waterRate *= 0.5;
-    },
-    onEnd: () => {
-      plant.waterRate *= 2; // restore
-    },
-  },
-  {
-    id: "storm",
-    label: "⛈ Storm",
-    description:
-      "Heavy rain — water abundant, but low light hits photosynthesis.",
-    weight: 25,
-    duration: 15000,
-    onStart: () => {
-      plant.waterRate *= 2;
-      plant.glucoseRate *= 0.4;
-    },
-    onEnd: () => {
-      plant.waterRate *= 0.5;
-      plant.glucoseRate /= 0.4;
-    },
-  },
-  {
-    id: "frost",
-    label: "❄️ Frost",
-    description: "Freezing temperatures. All processes slowed significantly.",
-    weight: 15,
-    duration: 25000,
-    onStart: () => {
-      plant.glucoseRate *= 0.2;
-      plant.waterRate *= 0.3;
-    },
-    onEnd: () => {
-      plant.glucoseRate /= 0.2;
-      plant.waterRate /= 0.3;
-    },
-  },
-  {
-    id: "perfect",
-    label: "☀️ Ideal Conditions",
-    description: "Warm sun, moist soil. All production rates boosted.",
-    weight: 20,
-    duration: 12000,
-    onStart: () => {
-      plant.glucoseRate *= 1.5;
-      plant.waterRate *= 1.3;
-    },
-    onEnd: () => {
-      plant.glucoseRate /= 1.5;
-      plant.waterRate /= 1.3;
-    },
-  },
-  {
-    id: "herbivore",
-    label: "🐛 Herbivore Attack",
-    description: "Insects are eating your leaves. Photosynthesis reduced.",
-    weight: 10,
-    duration: 18000,
-    onStart: () => {
-      plant.glucoseRate *= 0.6;
-    },
-    onEnd: () => {
-      plant.glucoseRate /= 0.6;
-    },
-  },
-  {
-    id: "fungi",
-    label: "🍄 Fungal Bloom",
-    description: "Fungus network thriving. Mineral absorption surges.",
-    weight: 10,
-    duration: 10000,
-    onStart: () => {
-      plant.minerals += 200;
-      plant.water += 200;
-      plant.glucose += 200;
-    },
-    onEnd: () => {}, // one-time bonus, nothing to undo
-  },
-];
-
 function preload() {}
 
 function setup() {
@@ -134,6 +45,7 @@ function draw() {
   rect((width / 4 + 30) * 2, 20, width / 4, 25, 30); //water
   fill(0);
   textAlign(LEFT, CENTER);
+  textSize(12);
   text("Health Level: " + plant.health, 30, 35);
   text("Glucose: " + int(plant.glucose), width / 4 + 50, 35);
   text("Water: " + int(plant.water), (width / 4 + 40) * 2, 35);
@@ -142,6 +54,10 @@ function draw() {
   improveButton.draw();
 
   rect(100, 200, plant.growth, plant.growth, 10); //plant growing as level increases
+
+  if (activeEvent) {
+    activeEvent.drawEvent();
+  }
 }
 
 function mouseClicked() {
@@ -160,39 +76,38 @@ function weightedRandom(pool) {
   // Calculate total weight
   let totalWeight = 0;
   for (let event of pool) {
+    // Cycles through the event pool and adds up the weights of all events to get a total weight
     totalWeight += event.weight;
   }
+  // Generate a random number between 0 and total weight
   let roll = Math.random() * totalWeight;
 
   for (let event of pool) {
+    // Iterate through the pool and subtract each event's weight from the roll
+    // When the roll is less than or equal to zero, that event is selected
     roll -= event.weight;
     if (roll <= 0) return event;
   }
-
-  return pool[pool.length - 1]; // fallback
+  // If no event is selected (which shouldn't happen), return the last event in the pool as a fallback
+  return pool[pool.length - 1];
 }
 
 function triggerEvent() {
   // Trigger a random event from the pool, if no event is currently active
   if (activeEvent) return false;
 
+  // Select a random event based on weighted probabilities
   const chosen = weightedRandom(EVENT_POOL);
   activeEvent = chosen;
 
-  chosen.onStart();
-  logEvent(chosen);
+  // Start the event and apply its effects
+  chosen.startEvent(plant);
 
   // auto-resolve after duration
   setTimeout(() => {
-    chosen.onEnd();
+    chosen.isExpired(); // Check if the event has expired and end it if necessary
     activeEvent = null;
-    console.log(`Event ended: ${chosen.label}`);
   }, chosen.duration);
 
   return chosen;
-}
-
-function logEvent(event) {
-  // Show event details in the console
-  console.log(`[EVENT] ${event.label} — ${event.description}`);
 }
