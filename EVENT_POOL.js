@@ -1,5 +1,5 @@
 // Event pool definition
-// This array contains all possible events that can occur in the simulation
+// This array contains all possible events that can occur in the game
 // weight: higher = more common.
 // e.g drought(30) is 3x more likely than frost(10)
 

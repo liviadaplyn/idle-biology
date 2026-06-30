@@ -1,5 +1,5 @@
 // Plant class definition
-// This class encapsulates the state and behavior of a plant in the simulation
+// This class encapsulates the state and behavior of a plant in the game
 
 class Plant {
   constructor(givenName) {

@@ -1,3 +1,6 @@
+// Upgrade Pool definition
+// This array contains all possible upgrades that can occur in the game
+
 const UPGRADE_POOL = [
     new Upgrade(
         100, 

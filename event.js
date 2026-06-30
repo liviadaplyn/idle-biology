@@ -1,5 +1,5 @@
 // Event class definition
-// This class encapsulates the state and behavior of an event in the simulation
+// This class encapsulates the state and behavior of an event in the game
 
 class LevelEvent {
   constructor(id, label, description, weight, duration, onStart, onEnd) {
@@ -14,6 +14,7 @@ class LevelEvent {
     this.startTime = null;
   }
   startEvent(plant) {
+    // Start the event and apply its effects to the plant
     this.active = true;
     this.startTime = Date.now();
     this.onStartEffect(plant);
@@ -21,10 +22,12 @@ class LevelEvent {
     this.drawEvent();
   }
   endEvent(plant) {
+    // End the event and return its effects on the plant
     this.active = false;
     this.onEndEffect(plant);
   }
   isExpired() {
+    // Check if the event has expired based on its duration
     if (!this.active) return false;
     if (Date.now() - this.startTime >= this.duration) {
       this.endEvent(plant);

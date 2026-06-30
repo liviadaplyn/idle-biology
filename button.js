@@ -1,4 +1,5 @@
-// this class creates a button with a label and a hit box. 
+// Button class definition
+// This class creates a button with a label and a hit box. 
 // It can be enabled or disabled, and the appearance changes depending on the state.
 
 class Button {

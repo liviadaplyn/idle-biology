@@ -1,10 +1,11 @@
 // Global variables
-let plant = new Plant("My Plant");
+let plant = new Plant("My Plant"); // Create a new Plant object with the name "My Plant"
 let activeEvent = null; // only one event at a time
 
 function preload() {}
 
 function setup() {
+  // Set up the canvas and initial game state
   createCanvas(windowWidth, windowHeight);
   strokeCap(SQUARE);
   frameRate(60);

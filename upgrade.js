@@ -1,6 +1,11 @@
+// Upgrade class definition
+// This class encapsulates the state and behavior of an upgrade in the game
+
 class Upgrade extends Button {
     constructor(x, y, givenId, givenName, givenDescription, givenZone, givenWaterCost, givenGlucoseCost, givenCostInc, givenEffect, givenMax, givenLevel){
+        // Pass the variables to the parent class Button
         super(x, y, 150, 75, 20, "Upgrade\n" + givenName);
+        // Initialise the upgrade properties
         this.id = givenId;
         this.name = givenName;
         this.description = givenDescription;
