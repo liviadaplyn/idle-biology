@@ -48,8 +48,8 @@ class Upgrade extends Button {
             plant.water -= cost.water;
             plant.glucose -= cost.glucose;
             this.currentLevel++;
-            this.effect(plant); 
-            // Apply the upgrade effect to the plant
+            this.effect(plant); // Apply the upgrade effect to the plant
+            plant.xp += 10; // Increase XP when an upgrade is purchased 
         }
     }
     draw() {

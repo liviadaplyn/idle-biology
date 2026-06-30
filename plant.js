@@ -61,8 +61,6 @@ class Plant {
         // Increase level, reset xp, and trigger event any level-up events
         this.level++;
         triggerEvent();
-        unlockNewUpgrades();
-        console.log(`Level up! New level: ${this.level}`);
     }
   }
   applyEvent(event) {}

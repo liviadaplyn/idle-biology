@@ -37,7 +37,7 @@ function draw() {
   fill(0);
   textAlign(LEFT, CENTER);
   textSize(12);
-  text("Health Level:" + plant.health, 30, 40);
+  text("Level: " + plant.level + "\nHealth: " + plant.health, 30, 40);
   text("Glucose: " + int(plant.glucose), width / 4 + 50, 20 + 25/2);
   text("Water: " + int(plant.water), (width / 4 + 40) * 2, 20 + 25/2);
 
