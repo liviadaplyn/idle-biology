@@ -1,3 +1,11 @@
+/*
+Created by: Liv Daplyn
+Last updated: 03/07/2026
+This code defines the main sketch
+This is were the code starts from and each class and data in brought into
+and interacts from. 
+*/
+
 // Global variables
 let plant = new Plant("My Plant"); // Create a new Plant object with the name "My Plant"
 let activeEvent = null; // only one event at a time

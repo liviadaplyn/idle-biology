@@ -1,7 +1,13 @@
-// Event pool definition
-// This array contains all possible events that can occur in the game
-// weight: higher = more common.
-// e.g drought(30) is 3x more likely than frost(10)
+/*
+Created by: Liv Daplyn
+Last updated: 03/07/2026
+This code defines the Event Pool
+This array contains all possible events that can occur in the game. The higher
+the event weight = the more common the event will be, inspired by biological events
+e.g drought(30) is 3x more likely than frost(10).
+This class allows for the to have a variety of events with varying effects, both
+positive and negative, which gives variation to the game.
+*/
 
 const EVENT_POOL = [
   new LevelEvent(

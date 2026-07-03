@@ -1,5 +1,12 @@
-// Plant class definition
-// This class encapsulates the state and behavior of a plant in the game
+/*
+Created by: Liv Daplyn
+Last updated: 03/07/2026
+This code defines the Plant class
+This class encapsulates the state and behavior of a plant in the game, it is the main
+class in which every other interacts with to implement effects ect.
+This class allows for the game to change idle rates and effects in order to create
+a successful idle game that immitates real biology.
+*/
 
 class Plant {
   constructor(givenName) {

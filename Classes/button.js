@@ -1,6 +1,12 @@
-// Button class definition
-// This class creates a button with a label and a hit box. 
-// It can be enabled or disabled, and the appearance changes depending on the state.
+/*
+Created by: Liv Daplyn
+Last updated: 03/07/2026
+This code defines the Button class
+This class creates a button with a label and a hit box. 
+It can be enabled or disabled, and the appearance changes depending on the state.
+This class allows for user interaction within the game, which engages the player
+as they can personalise their experience to themseleves
+*/
 
 class Button {
   constructor(x, y, w, h, corner, label) {

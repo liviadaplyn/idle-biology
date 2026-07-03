@@ -1,5 +1,12 @@
-// Upgrade class definition
-// This class encapsulates the state and behavior of an upgrade in the game
+/*
+Created by: Liv Daplyn
+Last updated: 03/07/2026
+This code defines the Upgrade class
+This class encapsulates the state and behavior of an upgrade in the game, to allow
+player to improve their plant and progress in the game.
+This class allows for the player interact with the game to improve their plant
+in the ways that they want to, creating a unique play due to player choices.
+*/
 
 class Upgrade extends Button {
     constructor(x, y, givenId, givenName, givenDescription, givenZone, givenWaterCost, givenGlucoseCost, givenCostInc, givenEffect, givenMax, givenLevel){

@@ -1,5 +1,13 @@
-// Upgrade Pool definition
-// This array contains all possible upgrades that can occur in the game
+/*
+Created by: Liv Daplyn
+Last updated: 03/07/2026
+This code defines the Upgrade Pool
+This array contains all possible upgrades that can be improved within the game,
+inspired by biological adaptations of plants to become more efficient.
+This class allows for the player to have the choice of a variety of upgrades
+with varying positive effects that cost their resources, which allows the player
+to personalise their game by choosing different upgrades.
+*/
 
 const UPGRADE_POOL = [
     new Upgrade(

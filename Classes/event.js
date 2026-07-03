@@ -1,5 +1,12 @@
-// Event class definition
-// This class encapsulates the state and behavior of an event in the game
+/*
+Created by: Liv Daplyn
+Last updated: 03/07/2026
+This code defines the Event class
+This class encapsulates the state and behavior of an event in the game that triggers
+when the player's plant level, increases due to gathered xp
+This class allows for unique play as it is random which event is played, which makes
+the game more replayable due to randomness to make each gaming session unique
+*/
 
 class LevelEvent {
   constructor(id, label, description, weight, duration, onStart, onEnd) {
