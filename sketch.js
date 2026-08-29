@@ -32,11 +32,15 @@ function draw() {
   // Update plant state
   plant.update();
 
+  // Update due to screen size, prevent overflow and keep oragnised
+  // VALIDATION to ensure the plant's growth does not exceed the canvas size
+  validateCanvasSize(); 
+
   // Draw UI elements
   fill(90, 160, 110);
   rect(20, 20, width / 4, 40, 10); //profile
 
-  rect(20, 80, 40, 40, 10); //pause / setteings / home
+  rect(20, 80, 40, 40, 10); //pause / settings / home
   rect(20, 140, 40, 40, 10); //shoots
   rect(20, 200, 40, 40, 10); //roots
 
@@ -46,11 +50,11 @@ function draw() {
   fill(0);
   textAlign(LEFT, CENTER);
   textSize(12);
-  text("Level: " + plant.level + "\nHealth: " + plant.health, 30, 40);
+  text("Level: " + plant.level + " . " + plant.xp + "\nHealth: " + plant.health, 30, 40);
   text("Glucose: " + int(plant.glucose), width / 4 + 50, 20 + 25/2);
   text("Water: " + int(plant.water), (width / 4 + 40) * 2, 20 + 25/2);
 
-  rect(100, 200, plant.growth, plant.growth, 10); //plant growing as level increases
+  rect(80, 80, plant.growth, plant.growth, 10); //plant growing as level increases
 
   drawUpgrades();
 
@@ -68,6 +72,15 @@ function mouseClicked() {
       // Increase growth when an upgrade is purchased to show visual feedback of the upgrade
       return;
     }
+  }
+}
+
+function validateCanvasSize() {
+  // VALIDATION to ensure the plant's growth does not exceed the canvas size
+  if (plant.growth >= width - 160 || plant.growth >= height - 160 ) {
+    // Validation to stop the plant visual from expanding beyond the screen
+    let smallestDimension = Math.min(width, height);
+    plant.growth = smallestDimension;
   }
 }
 
