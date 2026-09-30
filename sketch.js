@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 23/09/2026
+Last updated: 30/09/2026
 This code defines the main sketch
 This is were the code starts from and each class and data in brought into
 and interacts from. 
@@ -12,13 +12,13 @@ let activeEvent = null; // only one event at a time
 let currentScreen = "Home"; // Default screen is Home
 let backgroundColour = [100, 200, 240]; // Default background color
 let buttonsConstant = [
-  new Button(15, 95, 45, 45, 10, "Home"), // Home button
-  new Button(15, 155, 45, 45, 10, "Shoots"), // Shoots button
-  new Button(15, 215, 45, 45, 10, "Roots"), // Roots button
-  new Button(15, 275, 45, 45, 10, "Journal"), // Journal button
-  new Button(15, 335, 45, 45, 10, "Settings"), // Settings button
-  new Button(60, 95, 45, 45, 10, "Stats"), // Stats button
-  new Button(125, 95, 45, 45, 10, "Reset") // Reset button
+  new Button(15, 95, 45, 45, 10, "🏠"), // Home button
+  new Button(15, 155, 45, 45, 10, "🌱"), // Shoots button
+  new Button(15, 215, 45, 45, 10, "🥕"), // Roots button
+  new Button(15, 275, 45, 45, 10, "📖"), // Journal button
+  new Button(15, 335, 45, 45, 10, "⚙️"), // Settings button
+  new Button(60, 95, 45, 45, 10, "📊"), // Stats button
+  new Button(60, 155, 45, 45, 10, "🔄") // Reset button
 ];
 
 function preload() {}
@@ -37,7 +37,10 @@ function windowResized() {
   resizeCanvas(window.innerWidth, window.innerHeight);
   // Update button positions based on new window size
   buttonsConstant[5].windowResized(windowWidth - 60, 95); // Stats button
-  buttonsConstant[6].windowResized(windowWidth - 125, 95); // Reset button
+  buttonsConstant[6].windowResized(windowWidth - 60, 155); // Reset button
+  for (let i = 0; i < ENTRY_POOL.length; i++) {
+    ENTRY_POOL[i].windowResized(window.innerWidth - 150); // Update journal entry widths based on new window size
+  }
 }
 
 function draw() {
@@ -48,21 +51,15 @@ function draw() {
 
   // Update button positions on the right based on current window size
   buttonsConstant[5].windowResized(windowWidth - 60, 95); // Stats button
-  buttonsConstant[6].windowResized(windowWidth - 125, 95); // Reset button
+  buttonsConstant[6].windowResized(windowWidth - 60, 155); // Reset button
   // Draw the screen overlay (constant UI elements and buttons)
   screenOverlay();
 
   // Update plant state
   plant.update();
 
-  // Update due to screen size, prevent overflow and keep oragnised
-  // VALIDATION to ensure the plant's growth does not exceed the canvas size
-  validateCanvasSize(); 
-
-  
-  rect(75, 95, plant.growth, plant.growth, 10); //plant growing as level increases
-
   drawUpgrades();
+  drawJournalEntries();
 
   if (activeEvent) {
     activeEvent.drawEvent();
@@ -116,15 +113,6 @@ function mouseClicked() {
   }
 }
 
-function validateCanvasSize() {
-  // VALIDATION to ensure the plant's growth does not exceed the canvas size
-  if (plant.growth >= width - 160 || plant.growth >= height - 160 ) {
-    // Validation to stop the plant visual from expanding beyond the screen
-    let smallestDimension = Math.min(width, height);
-    plant.growth = smallestDimension - 25; // Set growth to the smallest dimension minus a margin
-  }
-}
-
 function drawUpgrades() {
   // Draw the upgrade buttons on the screen
   for (let i = 0; i < UPGRADE_POOL.length; i++) {
@@ -133,6 +121,15 @@ function drawUpgrades() {
         UPGRADE_POOL[i].enable();
         UPGRADE_POOL[i].draw();
       }
+    }
+  }
+}
+
+function drawJournalEntries() {
+  // Draw the journal entries on the screen
+  for (let i = 0; i < ENTRY_POOL.length; i++) {
+    if (currentScreen == "Journal") {
+        ENTRY_POOL[i].draw();
     }
   }
 }

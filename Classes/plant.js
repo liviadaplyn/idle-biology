@@ -36,7 +36,6 @@ class Plant {
     this.photosynthesize();
     this.absorbWater();
     this.absorbMinerals();
-    this.timePasses(deltaTime);
     this.checkLevelUp();
   }
   photosynthesize() {
@@ -70,14 +69,4 @@ class Plant {
         triggerEvent();
     }
   }
-  applyEvent(event) {}
-  removeEvent(event) {}
-  save() {}
-  load() {}
-  timePasses(deltaTime) {
-    // Update day count based on deltaTime
-    this.dayCount += deltaTime / 1000 / 60 / 60 / 24; // convert ms to days
-    // Update season based on dayCount
-  }
-  calculateOffline() {}
 }

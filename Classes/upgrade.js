@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 03/07/2026
+Last updated: 30/09/2026
 This code defines the Upgrade class
 This class encapsulates the state and behavior of an upgrade in the game, to allow
 player to improve their plant and progress in the game.

@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 03/07/2026
+Last updated: 30/09/2026
 This code defines the Upgrade Pool
 This array contains all possible upgrades that can be improved within the game,
 inspired by biological adaptations of plants to become more efficient.

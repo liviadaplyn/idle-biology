@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 03/07/2026
+Last updated: 30/09/2026
 This code defines the Button class
 This class creates a button with a label and a hit box. 
 It can be enabled or disabled, and the appearance changes depending on the state.
@@ -31,7 +31,7 @@ class Button {
       rect(this.x, this.y, this.w, this.h, this.corner);
       fill(0);
       textAlign(CENTER, CENTER);
-      textSize(12);
+      textSize(20);
       text(this.label, this.x + this.w / 2, this.y + this.h / 2);
       //draws button with text centered in it
     }
