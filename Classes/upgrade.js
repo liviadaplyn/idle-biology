@@ -16,7 +16,7 @@ class Upgrade extends Button {
         this.id = givenId;
         this.name = givenName;
         this.description = givenDescription;
-        this.zone = givenZone;
+        this.screen = givenZone;
         this.waterCost = givenWaterCost;
         this.glucoseCost = givenGlucoseCost;
         this.costIncrease = givenCostInc;

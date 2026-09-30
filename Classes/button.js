@@ -31,6 +31,7 @@ class Button {
       rect(this.x, this.y, this.w, this.h, this.corner);
       fill(0);
       textAlign(CENTER, CENTER);
+      textSize(12);
       text(this.label, this.x + this.w / 2, this.y + this.h / 2);
       //draws button with text centered in it
     }
@@ -57,6 +58,12 @@ class Button {
     this.enabled = true;
     return this.enabled;
     // allows the button to be used and seen
+  }
+
+  windowResized(newX, newY) {
+    // updates the button's position when the window is resized
+    this.x = newX;
+    this.y = newY;
   }
 }
 
