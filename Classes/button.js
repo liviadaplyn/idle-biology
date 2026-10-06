@@ -40,6 +40,16 @@ class Button {
   isPressed(mousex, mousey) {    
     if (!this.enabled) return false;
     //can only be pressed if enabled
+    if (this.checkClick(mousex, mousey)) {
+      clickSfx.play();
+      return true;
+    }
+    return false;
+  }
+
+  checkClick(mousex, mousey) {
+    if (!this.enabled) return false;
+    //can only be pressed if enabled
     return (
       //hit box is the rectangle of the button with a 5 pixel margin
       mousex > this.x - 5 &&

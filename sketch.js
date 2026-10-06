@@ -11,7 +11,7 @@ let plant = new Plant("My Plant"); // Create a new Plant object with the name "M
 let activeEvent = null; // only one event at a time
 let currentScreen = "Home"; // Default screen is Home
 
-
+// Colours
 let backgroundColours = {
   Home: [120, 190, 200],
   Shoots: [176, 205, 108],
@@ -20,8 +20,14 @@ let backgroundColours = {
   Settings: [180, 187, 191],
   Stats: [180, 180, 180]
 }; // Default background color
-let glucoseColour = [255, 221, 94, 150]; // Color for glucose display
-let waterColour = [94, 231, 255, 150]; // Color for water display
+let glucoseColour = [255, 221, 94, 150]; // Colour for glucose display
+let waterColour = [94, 231, 255, 150]; // Colour for water display
+let uiColour = [90, 160, 110] // Colour for UI and accents
+
+// Audio Global Variables
+let bgm;
+let clickSfx;
+let levelUpSfx;
 
 let buttonsConstant = [
   new Button(15, 95, 45, 45, 10, "🏠"), // Home button
@@ -33,7 +39,11 @@ let buttonsConstant = [
   new Button(60, 155, 45, 45, 10, "🔄") // Reset button
 ];
 
-function preload() {}
+function preload() {
+  bgm = loadSound("Audio/chill-fantasy.mp3");
+  clickSfx = loadSound("Audio/typewriter-soft-click.wav");
+  levelUpSfx = loadSound("Audio/happy-bells-notification.wav");
+}
 
 function setup() {
   // Set up the canvas and initial game state
@@ -41,7 +51,13 @@ function setup() {
   strokeCap(SQUARE);
   frameRate(60);
   angleMode(DEGREES);
+
   loadGame(); // Load the game state from local storage if it exists
+
+  //bgm.loop();
+  bgm.setVolume(0.1);
+  clickSfx.setVolume(0.5);
+  levelUpSfx.setVolume(0.3);
 }
 
 function windowResized() {
@@ -160,7 +176,7 @@ function drawJournalEntries() {
 function screenOverlay() {
   // Draw UI elements
   noStroke();
-  fill(90, 160, 110);
+  fill(uiColour);
   rect(0, 0, width, 80); //top bar
   fill(135, 224, 126, 150);
   rect(20, 20, width / 4, 40, 10); //profile
@@ -342,7 +358,7 @@ function drawHomePlantVisual(x, y, level) {
   drawRoots(level);
 
   // Stem
-  stroke(90, 60, 30);
+  stroke(uiColour);
   strokeWeight(map(plant.growth, 0, 400, 4, 14));
   // map is used to adjust the stroke weight of the stem based on the plant's growth, making it thicker as the plant grows taller
   line(0, 0, 0, -plant.growth); // grows upward from the base point
