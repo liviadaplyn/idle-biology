@@ -13,36 +13,36 @@ const ENTRY_POOL = [
   new journalEntry(
     75, 
     100,
-    "Leaf Structure",
-    "The leaf is the primary site of photosynthesis in plants, where sunlight is converted into chemical energy. It consists of upper and lower epidermis, palisade cells, and spongy mesophyll.",
+    "Photosynthesis",
+    "Plants use light energy to convert carbon dioxide and water into glucose, releasing oxygen as a by-product.",
     1
   ),
   new journalEntry(
     75, 
     215,
-    "Plant Cell Structure",
-    "Plant cells are the basic units of plant life, containing a cell wall, nucleus, mitochondria, chloroplasts, vacuole, and other organelles.",
+    "Limiting Factors",
+    "Plant growth is affected by limiting factors such as light intensity, carbon dioxide concentration, temperature and water availability.",
     2
   ),
   new journalEntry(
     75, 
     330,
-    "Root Hair Cell",
-    "Root hairs are small projections from the root epidermis that increase the surface area for water and nutrient absorption.",
+    "Stomata",
+    "Stomata are tiny pores in leaves that control gas exchange. They allow carbon dioxide in while water vapour and oxygen can leave.",
     3
   ),
   new journalEntry(
     75, 
     445,
     "Xylem",
-    "Xylem is the vascular tissue responsible for transporting water and minerals from the roots to the rest of the plant.",
+    "Xylem vessels transport water and dissolved minerals from the roots to the rest of the plant. Transpiration helps pull water upwards.",
     4
   ),
   new journalEntry(
     75, 
     560,
     "Phloem",
-    "Phloem is the vascular tissue responsible for transporting sugars and other organic compounds throughout the plant.",
+    "Phloem transports sugars, such as glucose converted into sucrose, from sources such as leaves to parts of the plant that need or store them.",
     5
   ),
 ];

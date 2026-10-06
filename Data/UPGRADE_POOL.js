@@ -28,8 +28,8 @@ const UPGRADE_POOL = [
         1
     ),
     new Upgrade(
-        300, 
-        100,
+        100, 
+        200,
         "chloroplast_density", 
         "Chloroplast Density", 
         "Increases the concentration of chloroplasts in mesophyll cells, increasing the rate of photosynthesis.", 
@@ -44,8 +44,8 @@ const UPGRADE_POOL = [
         2
     ),
     new Upgrade(
-        500, 
-        100,
+        100, 
+        300,
         "leaf_surface_area", 
         "Leaf Surface Area", 
         "Broadens the leaf surface area, which increases the area available to absorb sunlight during photosynthesis.", 
@@ -61,8 +61,8 @@ const UPGRADE_POOL = [
         5
     ),
     new Upgrade(
-        700, 
-        100,
+        100, 
+        400,
         "palisade_mesophyll_density", 
         "Palisade Mesophyll Density", 
         "Thickens the palisade layer beneath the leaf surface, packing in more chloroplasts per unit area for more efficient light capture.",
@@ -78,8 +78,8 @@ const UPGRADE_POOL = [
         3
     ),
     new Upgrade(
-        900, 
-        100,
+        100, 
+        500,
         "cuticle_thickness", 
         "Cuticle Thickness", 
         "Thickens the waxy cuticle layer on the leaf surface, which reduces unnecessary water loss through the epidermis.",
@@ -96,7 +96,7 @@ const UPGRADE_POOL = [
     ),
     new Upgrade(
         100, 
-        200,
+        100,
         "root_hair_length", 
         "Root Hair Length", 
         "Lengthens root hairs to increase the surface area in contact with the soil, which improves the rate of water absorption.",
@@ -112,7 +112,7 @@ const UPGRADE_POOL = [
         1
     ),
     new Upgrade(
-        300, 
+        100, 
         200,
         "root_branching", 
         "Root Branching", 
@@ -129,8 +129,8 @@ const UPGRADE_POOL = [
         2
     ),
     new Upgrade(
-        500, 
-        200,
+        100, 
+        300,
         "fungal_symbiosis", 
         "Fungal Symbiosis", 
         "Forms symbiotic relationships with soil fungi to enhance nutrient uptake and improve plant health in exchange for glucose, also known as mycorrhizal association.",
@@ -145,8 +145,8 @@ const UPGRADE_POOL = [
         5
     ),
     new Upgrade(
-        700, 
-        200,
+        100, 
+        400,
         "root_hair_density", 
         "Root Hair Density", 
         "Increases the density of root hairs, expanding the surface area for water and nutrient absorption from the soil.",
@@ -161,8 +161,8 @@ const UPGRADE_POOL = [
         3
     ),
     new Upgrade(
-        900, 
-        200,
+        100, 
+        500,
         "root_tissue_specialisation", 
         "Root Tissue Specialisation", 
         "Specialises root tissues for improved water and nutrient transport, enhancing the plant's ability to absorb, distribute and store resources.",
@@ -178,7 +178,7 @@ const UPGRADE_POOL = [
     ),
     new Upgrade(
         100, 
-        300,
+        600,
         "phloem_efficiency", 
         "Phloem Efficiency", 
         "Improves the efficiency of phloem transport, enhancing the distribution of sugars and other organic compounds throughout the plant.",
@@ -193,8 +193,8 @@ const UPGRADE_POOL = [
         10
     ),
     new Upgrade(
-        300, 
-        300,
+        100, 
+        600,
         "xylem_efficiency", 
         "Xylem Efficiency", 
         "Improves the efficiency of xylem transport, enhancing the distribution of water and minerals throughout the plant.",
@@ -211,8 +211,8 @@ const UPGRADE_POOL = [
         10
     ),
     new Upgrade(
-        500, 
-        300,
+        100, 
+        600,
         "immune_response", 
         "Immune Response", 
         "Enhances the plant's immune system, improving its ability to defend against pathogens and pests.",
@@ -225,5 +225,22 @@ const UPGRADE_POOL = [
         }, 
         null, // No maximum level for this upgrade
         15
+    ),
+
+    new Upgrade(
+        100, 
+        100,
+        "cheat", 
+        "temp cheat", 
+        "This is a cheat for testing purposes.",
+        "Home", 
+        1, 
+        1, 
+        1, 
+        (plant) => { 
+            plant.health += 10;
+        }, 
+        null, // No maximum level for this upgrade
+        0
     ),
 ]

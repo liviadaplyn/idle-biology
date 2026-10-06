@@ -34,23 +34,23 @@ class journalEntry {
     draw() {
         // appearance changes depending on whether the entry is unlocked
         if (this.isUnlocked()) {
-            fill(200, 230, 200);
+            fill(135, 224, 126, 150);
             rect(this.x, this.y, this.w, this.h, 10);
             fill(0);
             textAlign(LEFT, LEFT);
             textSize(16);
-            text("📖 " + this.title, this.x + 20, this.y + 25);
+            text("📖 " + this.title, this.x + 15, this.y + 25);
             textSize(12);
             this.textMargin = this.w / 6; // Margin for text wrapping
             if (this.description.length > this.textMargin) { 
                 // If the description is too long, split it into multiple lines
-                text(this.description.substring(0, this.textMargin), this.x + 20, this.y + 45);
-                text(this.description.substring(this.textMargin, this.textMargin * 2), this.x + 20, this.y + 60);
-                text(this.description.substring(this.textMargin * 2, this.textMargin * 3), this.x + 20, this.y + 75);
-                text(this.description.substring(this.textMargin * 3, this.textMargin * 4), this.x + 20, this.y + 90);
+                text(this.description.substring(0, this.textMargin), this.x + 15, this.y + 45);
+                text(this.description.substring(this.textMargin, this.textMargin * 2), this.x + 15, this.y + 60);
+                text(this.description.substring(this.textMargin * 2, this.textMargin * 3), this.x + 15, this.y + 75);
+                text(this.description.substring(this.textMargin * 3, this.textMargin * 4), this.x + 15, this.y + 90);
             }
             else {
-                text(this.description, this.x + 20, this.y + 50);
+                text(this.description, this.x + 15, this.y + 50);
             }
         }
         else {
