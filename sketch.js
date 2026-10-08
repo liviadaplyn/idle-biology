@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 30/09/2026
+Last updated: 08/10/2026
 This code defines the main sketch
 This is were the code starts from and each class and data in brought into
 and interacts from. 
@@ -54,7 +54,7 @@ function setup() {
 
   loadGame(); // Load the game state from local storage if it exists
 
-  //bgm.loop();
+  bgm.loop();
   bgm.setVolume(0.1);
   clickSfx.setVolume(0.5);
   levelUpSfx.setVolume(0.3);

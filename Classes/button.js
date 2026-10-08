@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 30/09/2026
+Last updated: 06/10/2026
 This code defines the Button class
 This class creates a button with a label and a hit box. 
 It can be enabled or disabled, and the appearance changes depending on the state.

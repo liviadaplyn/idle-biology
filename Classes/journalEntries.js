@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 30/09/2026
+Last updated: 07/10/2026
 This code defines the journalEntry class
 This class encapsulates the state and behavior of a journal entry in the game, to allow
 player to learn about their plant's biological progress and experiences.

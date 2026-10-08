@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 30/09/2026
+Last updated: 07/10/2026
 This code defines the Entry Pool
 This array contains all possible journal entries that can be discovered within the game,
 inspired by the biological processes and developments of plants.
