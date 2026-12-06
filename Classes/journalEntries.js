@@ -37,7 +37,7 @@ class journalEntry {
             fill(135, 224, 126, 150);
             rect(this.x, this.y, this.w, this.h, 10);
             fill(0);
-            textAlign(LEFT, LEFT);
+            textAlign(LEFT, CENTER);
             textSize(16);
             text("📖 " + this.title, this.x + 15, this.y + 25);
             textSize(12);
@@ -57,7 +57,7 @@ class journalEntry {
             fill(75, 75, 75, 100);
             rect(this.x, this.y, this.w, this.h, 10);
             fill(0);
-            textAlign(LEFT, LEFT);
+            textAlign(LEFT, CENTER);
             textSize(16);
             text("🔒 " + this.title, this.x + 20, this.y + 25);
             textSize(12);

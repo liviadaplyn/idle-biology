@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 08/10/2026
+Last updated: 05/12/2026
 This code defines the main sketch
 This is were the code starts from and each class and data in brought into
 and interacts from. 
@@ -11,23 +11,11 @@ let plant = new Plant("My Plant"); // Create a new Plant object with the name "M
 let activeEvent = null; // only one event at a time
 let currentScreen = "Home"; // Default screen is Home
 
-// Colours
-let backgroundColours = {
-  Home: [120, 190, 200],
-  Shoots: [176, 205, 108],
-  Roots: [50, 50, 50],
-  Journal: [200, 200, 240],
-  Settings: [180, 187, 191],
-  Stats: [180, 180, 180]
-}; // Default background color
-let glucoseColour = [255, 221, 94, 150]; // Colour for glucose display
-let waterColour = [94, 231, 255, 150]; // Colour for water display
-let uiColour = [90, 160, 110] // Colour for UI and accents
-
 // Audio Global Variables
 let bgm;
 let clickSfx;
 let levelUpSfx;
+let settings;
 
 let buttonsConstant = [
   new Button(15, 95, 45, 45, 10, "🏠"), // Home button
@@ -38,6 +26,7 @@ let buttonsConstant = [
   new Button(60, 95, 45, 45, 10, "📊"), // Stats button
   new Button(60, 155, 45, 45, 10, "🔄") // Reset button
 ];
+
 
 function preload() {
   bgm = loadSound("Audio/chill-fantasy.mp3");
@@ -52,14 +41,21 @@ function setup() {
   frameRate(60);
   angleMode(DEGREES);
 
-  loadGame(); // Load the game state from local storage if it exists
-
   bgm.loop();
   bgm.setVolume(0.1);
   clickSfx.setVolume(0.5);
   levelUpSfx.setVolume(0.3);
+
+  settings = new Settings(bgm, clickSfx, levelUpSfx);
+  settings.buttons();
+  settings.loadSettings(); // Load the settings from local storage if they exist
+
+  loadGame(); // Load the game state from local storage if it exists
+
 }
 
+
+// ------ Window Resize and Input Handling -----
 function windowResized() {
   //resizes the canvas to be the size of the screen
   resizeCanvas(window.innerWidth, window.innerHeight);
@@ -70,44 +66,6 @@ function windowResized() {
     ENTRY_POOL[i].windowResized(window.innerWidth - 150); // Update journal entry widths based on new window size
   }
 }
-
-function draw() {
-  saveGame(); // Save the game state to local storage on each frame
-  
-  // Main game loop
-  background(backgroundColours[currentScreen][0], backgroundColours[currentScreen][1], backgroundColours[currentScreen][2]);
-  if (currentScreen == "Home") {
-    drawHomePlantVisual(
-      width / 2,
-      height * 0.72,
-      plant.level
-    ); // Draw the plant visual on the Home screen
-  }
-  else if (currentScreen == "Shoots") {
-    drawShootBackground(); // Draw the background for the Shoots screen
-  }
-  else if (currentScreen == "Roots") {
-    drawRootBackground(); // Draw the background for the Roots screen
-  }
-
-  // Update button positions on the right based on current window size
-  buttonsConstant[5].windowResized(windowWidth - 60, 95); // Stats button
-  buttonsConstant[6].windowResized(windowWidth - 60, 155); // Reset button
-  // Draw the screen overlay (constant UI elements and buttons)
-  screenOverlay();
-
-  // Update plant state
-  plant.update();
-
-  drawUpgrades();
-  drawJournalEntries();
-
-  if (activeEvent) {
-    activeEvent.drawEvent();
-  }
-
-}
-
 function mouseClicked() {
   // Check if a button was clicked and trigger the corresponding action
   for (let i = 0; i < UPGRADE_POOL.length; i++) {
@@ -138,7 +96,7 @@ function mouseClicked() {
   }
   if (buttonsConstant[4].isPressed(mouseX, mouseY)) { // Settings button
     currentScreen = "Settings";
-    backgroundColours[currentScreen] = []; // Change background color for Settings screen
+    // Change background color for Settings screen
     return;
   }
   if (buttonsConstant[5].isPressed(mouseX, mouseY)) { // Stats button
@@ -150,6 +108,60 @@ function mouseClicked() {
     resetGame(); // Call the resetGame function to reset the game state
     return;
   }
+  settings.mouseClicked(mouseX, mouseY);
+}
+function keyPressed() {
+  settings.keyPressed(keyCode);
+}
+
+
+// ----- Drawing Functions -----
+function draw() {
+  saveGame(); // Save the game state to local storage on each frame
+  
+  // Main game loop
+  background(settings.backgroundColours[currentScreen][0], settings.backgroundColours[currentScreen][1], settings.backgroundColours[currentScreen][2]);
+  
+  if (currentScreen == "Home") {
+    drawHomePlantVisual(
+      width / 2,
+      height * 0.72,
+      plant.level
+    ); // Draw the plant visual on the Home screen
+  }
+  else if (currentScreen == "Shoots") {
+    drawShootBackground(); // Draw the background for the Shoots screen
+  }
+  else if (currentScreen == "Roots") {
+    drawRootBackground(); // Draw the background for the Roots screen
+  }
+  else if (currentScreen == "Settings") {
+    settings.draw(); // Draw the settings screen
+  }
+
+  // Hide the settings screen if the current screen is not "Settings"
+  if (currentScreen != "Settings") {
+    settings.hideDraw(); // Hide the settings screen
+  }
+
+  // Update button positions on the right based on current window size
+  buttonsConstant[5].windowResized(windowWidth - 60, 95); // Stats button
+  buttonsConstant[6].windowResized(windowWidth - 60, 155); // Reset button
+  // Draw the screen overlay (constant UI elements and buttons)
+  screenOverlay();
+
+  // Update plant state
+  plant.update();
+
+  drawUpgrades();
+  drawJournalEntries();
+
+  if (activeEvent) {
+    activeEvent.drawEvent();
+  }
+
+  settings.updateVolumes(); // Update the audio volumes based on user input
+
 }
 
 function drawUpgrades() {
@@ -160,6 +172,9 @@ function drawUpgrades() {
         UPGRADE_POOL[i].enable();
         UPGRADE_POOL[i].draw();
       }
+    }
+    if (currentScreen != UPGRADE_POOL[i].screen) {
+      UPGRADE_POOL[i].disable();
     }
   }
 }
@@ -176,10 +191,13 @@ function drawJournalEntries() {
 function screenOverlay() {
   // Draw UI elements
   noStroke();
-  fill(uiColour);
+  fill(settings.uiColour);
   rect(0, 0, width, 80); //top bar
-  fill(135, 224, 126, 150);
+  let dimmedColour = settings.avatarColour;
+  dimmedColour.setAlpha(100);
+  fill(dimmedColour);
   rect(20, 20, width / 4, 40, 10); //profile
+  dimmedColour.setAlpha(255); // Reset the alpha value for future use
 
   // Draw buttons
   for (let i = 0; i < buttonsConstant.length; i++) {
@@ -188,9 +206,9 @@ function screenOverlay() {
     buttonsConstant[i].draw();
   }
 
-  fill(glucoseColour);
+  fill(settings.glucoseColour);
   rect(width / 4 + 40, 20, width / 4, 25, 30); //glucose
-  fill(waterColour);
+  fill(settings.waterColour);
   rect((width / 4 + 30) * 2, 20, width / 4, 25, 30); //water
   fill(0);
   textAlign(LEFT, CENTER);
@@ -201,6 +219,7 @@ function screenOverlay() {
 }
 
 
+// ----- Event Functions -----
 function weightedRandom(pool) {
   // Calculate total weight
   let totalWeight = 0;
@@ -242,6 +261,7 @@ function triggerEvent() {
 }
 
 
+// ----- Game Save and Load Functions -----
 function saveGame() {
   // Save the current game state to local storage
   const gameSave = {
@@ -272,8 +292,9 @@ function saveGame() {
     }))
   };
   localStorage.setItem("gameSave", JSON.stringify(gameSave));
-}
 
+  settings.saveSettings(); // Save the settings to local storage
+}
 function loadGame() {
   // Load the game state from local storage, if it exists
   const savedState = localStorage.getItem("gameSave");
@@ -304,8 +325,9 @@ function loadGame() {
       UPGRADE_POOL[i].unLocked = gameSave.upgrades[i].isUnlocked;
     }
   }
-}
 
+  // settings.loadSettings(); // Load the settings from local storage if they exist
+}
 function resetGame() {
   // Reset the game state to its initial values
   plant = new Plant("My Plant"); // Reset the plant to a new instance
@@ -314,8 +336,9 @@ function resetGame() {
     UPGRADE_POOL[i].unLocked = false; // Lock all upgrades
   }
   localStorage.removeItem("gameSave"); // Remove the saved game state from local storage
-}
 
+  settings.resetSettings(); // Reset settings to default values
+}
 function calculateOfflineProgress(gameSave) {
   // Calculate the time elapsed since the last save and apply offline progress to the plant
   const now = new Date();
@@ -337,6 +360,7 @@ function calculateOfflineProgress(gameSave) {
 }
 
 
+// ----- Home Plant Visual -----
 function drawHomePlantVisual(x, y, level) {
   //drawHomePlantVisual(width / 2, height * 0.72, plant.level);
 
@@ -351,14 +375,14 @@ function drawHomePlantVisual(x, y, level) {
   // Ground
   // Draw the ground as a rectangle covering the bottom half of the canvas
   noStroke();
-  fill(backgroundColours["Roots"][0], backgroundColours["Roots"][1], backgroundColours["Roots"][2]);
+  fill(settings.backgroundColours["Roots"][0], settings.backgroundColours["Roots"][1], settings.backgroundColours["Roots"][2]);
   rect(-width / 2, 0, width, height / 2); 
 
   // Roots
   drawRoots(level);
 
   // Stem
-  stroke(uiColour);
+  stroke(66, 132, 58);
   strokeWeight(map(plant.growth, 0, 400, 4, 14));
   // map is used to adjust the stroke weight of the stem based on the plant's growth, making it thicker as the plant grows taller
   line(0, 0, 0, -plant.growth); // grows upward from the base point
@@ -375,19 +399,17 @@ function drawHomePlantVisual(x, y, level) {
 
   pop();
 }
-
 function calculateTargetGrowth() {
   // Calculate the target growth of the plant based on its level and the canvas size
   let maxGrowth = min(width, height) - 160;
   let targetGrowth =  60 + plant.level * 6; // base size + growth per level
   return min(targetGrowth, maxGrowth);
 }
-
 function drawRoots(level) {
 
   push();
 
-  stroke(backgroundColours["Roots"][0] + 60, backgroundColours["Roots"][1] + 30, backgroundColours["Roots"][2] + 0);
+  stroke(settings.backgroundColours["Roots"][0] + 60, settings.backgroundColours["Roots"][1] + 30, settings.backgroundColours["Roots"][2] + 0);
   // 117, 91, 62
   // 50, 50, 50
   strokeWeight(map(plant.growth, 0, 400, 4, 14));
@@ -440,7 +462,6 @@ function drawRoots(level) {
 
   pop();
 }
-
 function drawLeaves(growth, leafCount) {
   // Draw leaves based on the plant's growth and level
   let leafColor = color(90, 180, 80);
@@ -473,7 +494,6 @@ function drawLeaves(growth, leafCount) {
     pop();
   }
 }
-
 function drawFlower(y) {
 
   push();
@@ -481,7 +501,7 @@ function drawFlower(y) {
   noStroke();
 
   // Petals
-  fill(waterColour[0] + 50, waterColour[1] - 100, waterColour[2] - 50);
+  fill(settings.avatarColour);
   petalCount = 9; // Number of petals
 
   for (let i = 0; i < petalCount; i++) {
@@ -492,13 +512,14 @@ function drawFlower(y) {
   }
 
   // Centre
-  fill(glucoseColour[0], glucoseColour[1], glucoseColour[2]);
+  fill(settings.glucoseColour[0], settings.glucoseColour[1], settings.glucoseColour[2]);
   ellipse(0, 0, 12, 12);
 
   pop();
 }
 
 
+// ----- Shoots Visual -----
 function drawShootBackground() {
   // Create a cellular tissue pattern
   drawLeafCells();
@@ -512,7 +533,6 @@ function drawShootBackground() {
   drawShootParticles(); 
   // Draw particles representing water and glucose movement
 }
-
   function drawLeafCells() {
   randomSeed(15); 
   // Set a fixed random seed for consistent cell placement - stops them from moving around every frame
@@ -542,7 +562,6 @@ function drawShootBackground() {
 
   }
 }
-
   function drawChloroplasts(x, y, size) {
   // Draw chloroplasts within a cell at position (x, y) with a given size
   noStroke();
@@ -560,7 +579,6 @@ function drawShootBackground() {
     ellipse(cx, cy, random(5, 15), random(5, 15));
   }
 }
-
   function drawXylem() {
   // Draw the xylem tissue on the right side of the screen
   push();
@@ -604,7 +622,6 @@ function drawShootBackground() {
 
   pop();
 }
-
   function drawPhloem() {
 
   push();
@@ -678,7 +695,6 @@ function drawShootBackground() {
 
   pop();
 }
-
   function drawShootParticles() {
 
   // Xylem water particles moving upwards
@@ -696,7 +712,7 @@ function drawShootBackground() {
     // % height is used to wrap the particles around when they reach the top of the screen, so they reappear at the bottom and continue moving upwards
     let y = (height - 200) - ((frameCount * 1.5 + i * 40) % height);
     // Inner circle
-    fill(waterColour);
+    fill(settings.waterColour);
     ellipse(
       // The x position of the water particle is calculated using a sine function to create a wavy motion as the particles move upwards. The sine function takes the index (i) multiplied by 3 to create a wave pattern, and the result is multiplied by 8 to control the amplitude of the wave. This creates a visually appealing effect of water particles moving in a wavy path within the xylem vessel.
       sin(i * 3) * 10,
@@ -706,7 +722,7 @@ function drawShootBackground() {
     );
     // Outer circle
     // + 15 to make the outer circle slightly lighter than the inner circle, creating a subtle glow effect
-    fill(waterColour[0] + 15, waterColour[1] + 15, waterColour[2] + 15, 50);
+    fill(settings.waterColour[0] + 15, settings.waterColour[1] + 15, settings.waterColour[2] + 15, 50);
     ellipse(
       sin(i * 3) * 10,
       y,
@@ -734,7 +750,7 @@ function drawShootBackground() {
     let y = -200 + ((frameCount * 1.1 + i * 45) % height);
 
     //Inner circle
-    fill(glucoseColour);
+    fill(settings.glucoseColour);
     ellipse(
       sin(i * 2) * 8,
       y,
@@ -743,7 +759,7 @@ function drawShootBackground() {
     );
     //Outer circle
     // + 15 to make the outer circle slightly lighter than the inner circle, creating a subtle glow effect
-    fill(glucoseColour[0] + 15, glucoseColour[1] + 15, glucoseColour[2] + 15, 50);
+    fill(settings.glucoseColour[0] + 15, settings.glucoseColour[1] + 15, settings.glucoseColour[2] + 15, 50);
     ellipse(
       sin(i * 2) * 8,
       y,
@@ -762,7 +778,7 @@ function drawShootBackground() {
     let x = (-120) + ((frameCount * 1 + i * 75) % 100);
     let y = -110 + i * 75;
     // Inner circle
-    fill(glucoseColour);
+    fill(settings.glucoseColour);
     ellipse(
       // The x position of the glucose particle is calculated using a sine function to create a wavy motion as the particles move upwards. The sine function takes the index (i) multiplied by 3 to create a wave pattern, and the result is multiplied by 8 to control the amplitude of the wave. This creates a visually appealing effect of glucose particles moving in a wavy path within the xylem vessel.
       x,
@@ -772,7 +788,7 @@ function drawShootBackground() {
     );
     // Outer circle
     // + 15 to make the outer circle slightly lighter than the inner circle, creating a subtle glow effect
-    fill(glucoseColour[0] + 15, glucoseColour[1] + 15, glucoseColour[2] + 15, 50);
+    fill(settings.glucoseColour[0] + 15, settings.glucoseColour[1] + 15, settings.glucoseColour[2] + 15, 50);
     ellipse(
       x,
       y + sin(i * 3) * 10,
@@ -787,7 +803,7 @@ function drawShootBackground() {
     let x = 140 - ((frameCount * 1 + i * 75) % 100);
     let y = -110 + i * 75;
     // Inner circle
-    fill(glucoseColour);
+    fill(settings.glucoseColour);
     ellipse(
       // The x position of the glucose particle is calculated using a sine function to create a wavy motion as the particles move upwards. The sine function takes the index (i) multiplied by 3 to create a wave pattern, and the result is multiplied by 8 to control the amplitude of the wave. This creates a visually appealing effect of glucose particles moving in a wavy path within the xylem vessel.
       x,
@@ -797,7 +813,7 @@ function drawShootBackground() {
     );
     // Outer circle
     // + 15 to make the outer circle slightly lighter than the inner circle, creating a subtle glow effect
-    fill(glucoseColour[0] + 15, glucoseColour[1] + 15, glucoseColour[2] + 15, 50);
+    fill(settings.glucoseColour[0] + 15, settings.glucoseColour[1] + 15, settings.glucoseColour[2] + 15, 50);
     ellipse(
       x,
       y + sin(i * 3) * 10,
@@ -809,6 +825,7 @@ function drawShootBackground() {
 }
 
 
+// ----- Roots Visual -----
 function drawRootBackground() {
   // Soil / root environment
   // Microscopic soil texture
@@ -820,7 +837,6 @@ function drawRootBackground() {
   // Xylem carrying water
   drawRootXylem();
 }
-
   function drawSoilParticles() {
 
   randomSeed(25);
@@ -866,7 +882,6 @@ function drawRootBackground() {
     );
   }
 }
-
   function drawRootTissue() {
 
   push();
@@ -935,7 +950,7 @@ function drawRootBackground() {
     let x = (-110) + ((frameCount * 1.5 + i * 75) % 100);
     let y = -110 + i * 75;
     // Inner circle
-    fill(waterColour);
+    fill(settings.waterColour);
     ellipse(
       // The x position of the water particle is calculated using a sine function to create a wavy motion as the particles move upwards. The sine function takes the index (i) multiplied by 3 to create a wave pattern, and the result is multiplied by 8 to control the amplitude of the wave. This creates a visually appealing effect of water particles moving in a wavy path within the xylem vessel.
       x,
@@ -945,7 +960,7 @@ function drawRootBackground() {
     );
     // Outer circle
     // + 15 to make the outer circle slightly lighter than the inner circle, creating a subtle glow effect
-    fill(waterColour[0] + 15, waterColour[1] + 15, waterColour[2] + 15, 50);
+    fill(settings.waterColour[0] + 15, settings.waterColour[1] + 15, settings.waterColour[2] + 15, 50);
     ellipse(
       x,
       y + sin(i * 3) * 10,
@@ -961,7 +976,7 @@ function drawRootBackground() {
     let x = 125 - ((frameCount * 1.5 + i * 75) % 100);
     let y = -110 + i * 75;
     // Inner circle
-    fill(waterColour);
+    fill(settings.waterColour);
     ellipse(
       // The x position of the water particle is calculated using a sine function to create a wavy motion as the particles move upwards. The sine function takes the index (i) multiplied by 3 to create a wave pattern, and the result is multiplied by 8 to control the amplitude of the wave. This creates a visually appealing effect of water particles moving in a wavy path within the xylem vessel.
       x,
@@ -971,7 +986,7 @@ function drawRootBackground() {
     );
     // Outer circle
     // + 15 to make the outer circle slightly lighter than the inner circle, creating a subtle glow effect
-    fill(waterColour[0] + 15, waterColour[1] + 15, waterColour[2] + 15, 50);
+    fill(settings.waterColour[0] + 15, settings.waterColour[1] + 15, settings.waterColour[2] + 15, 50);
     ellipse(
       x,
       y + sin(i * 3) * 10,
@@ -981,7 +996,6 @@ function drawRootBackground() {
   }
   pop();
 }
-
   function drawRootXylem() {
 
   push();
@@ -1034,7 +1048,7 @@ function drawRootBackground() {
     // % height is used to wrap the particles around when they reach the top of the screen, so they reappear at the bottom and continue moving upwards
     let y = (height - 200) - ((frameCount * 1.5 + i * 40) % height);
     // Inner circle
-    fill(waterColour);
+    fill(settings.waterColour);
     ellipse(
       // The x position of the water particle is calculated using a sine function to create a wavy motion as the particles move upwards. The sine function takes the index (i) multiplied by 3 to create a wave pattern, and the result is multiplied by 8 to control the amplitude of the wave. This creates a visually appealing effect of water particles moving in a wavy path within the xylem vessel.
       sin(i * 3) * 10,
@@ -1044,7 +1058,7 @@ function drawRootBackground() {
     );
     // Outer circle
     // + 15 to make the outer circle slightly lighter than the inner circle, creating a subtle glow effect
-    fill(waterColour[0] + 15, waterColour[1] + 15, waterColour[2] + 15, 50);
+    fill(settings.waterColour[0] + 15, settings.waterColour[1] + 15, settings.waterColour[2] + 15, 50);
     ellipse(
       sin(i * 3) * 10,
       y,

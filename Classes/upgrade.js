@@ -70,9 +70,12 @@ class Upgrade extends Button {
         const cost = this.getCost();
         if (this.enabled && this.unLocked) {
             if (this.isAffordable(plant)) {
-                fill(90, 160, 110);
+                fill(settings.uiColour);
             } else {
-                fill(150, 200, 170);
+                let dimmedColour = settings.uiColour;
+                dimmedColour.setAlpha(100);
+                fill(dimmedColour); // Use the dimmed UI colour if not affordable
+                dimmedColour.setAlpha(255); // Reset the alpha value for future use
             }
             rect(this.x, this.y, this.w, this.h, this.corner);
             fill(0);

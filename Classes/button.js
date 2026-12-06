@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 06/10/2026
+Last updated: 05/12/2026
 This code defines the Button class
 This class creates a button with a label and a hit box. 
 It can be enabled or disabled, and the appearance changes depending on the state.
@@ -27,7 +27,7 @@ class Button {
   draw() {
     // appearance changes depending on enabled state
     if (this.enabled) {
-      fill(90, 160, 110);
+      fill(settings.uiColour);
       rect(this.x, this.y, this.w, this.h, this.corner);
       fill(0);
       textAlign(CENTER, CENTER);
@@ -90,7 +90,7 @@ class Arrow extends Button {
     if (this.enabled) {
       stroke(255);
       strokeWeight(3);
-      fill(0, 200, 130);
+      fill(settings.uiColour);
       triangle(
         this.x,
         this.y,
@@ -138,7 +138,7 @@ class Ellipse extends Button {
   draw() {
     // appearance changes depending on enabled state
     if (this.enabled) {
-      fill(0, 200, 130);
+      fill(settings.uiColour);
       strokeWeight(3);
       stroke(255);
       ellipse(this.x, this.y, this.w, this.h);
@@ -167,74 +167,150 @@ class Ellipse extends Button {
   }
 }
 
+class TextButton extends Button {
+  constructor(x, y, w, h, label, exampleInput) {
+    let corner = 10;
+    super(x, y, w, h, corner, label);
+    //calls parent class
+    this.textInput = exampleInput;
+    this.buttonInput = createInput('');
+    this.buttonInput.position(this.x + 15, this.y + 10);
+    this.buttonInput.hide();
 
-/**function buttonInitialise() {
-  homeButton = new Button(
-    20, 
-    80, 
-    40, 
-    40, 
-    "", 
-    "13"
-  );
-  shootsButton = new Button(
-    20, 
-    140, 
-    40, 
-    40, 
-    "", 
-    "13"
-  );
-  rootsButton = new Button(
-    20, 
-    200, 
-    40, 
-    40, 
-    "", 
-    "13"
-  );
+    this.editing = false;
+  }
+
+  draw() {
+    if (this.enabled) {
+      fill(settings.uiColour);
+      rect(this.x, this.y, this.w, this.h, this.corner);
+      fill(0);
+      textAlign(CENTER, CENTER);
+      textSize(20);
+      text(this.label + ": " + this.textInput, this.x + this.w / 2, this.y + this.h / 2);
+
+      if (this.editing == true) {
+        this.buttonInput.show();
+      } else {
+        this.buttonInput.hide();
+      }
+    }
+  }
+
+  isPressed(mousex, mousey) {
+    if (!this.enabled) return false;
+    //can only be pressed if enabled
+    if (this.checkClick(mousex, mousey)) {
+      clickSfx.play();
+      if (this.editing == false) {
+                this.editing = true;
+            }
+            else {
+                this.editing = false;
+            }
+      return true;
+    }
+    return false;
+  }
+
+  getInput() {
+    this.textInput = this.buttonInput.value();
+    return this.textInput;
+  }
+
+  disable() {
+    this.enabled = false;
+    this.editing = false;
+    this.buttonInput.hide();
+    return this.enabled;
+    // stops the button from being seen and functional
+  }
 }
 
-function mouseClicked() {
-  if (homeButton.isPressed(mouseX, mouseY)) {
-      gameState = "home"
-      return;
+class ColourButton extends Button {
+  constructor(x, y, w, h, label, colour) {
+    let corner = 10;
+    super(x, y, w, h, corner, label);
+    //calls parent class
+    this.colour = colour;
+    this.colourPicker = createColorPicker(this.colour);
+    this.colourPicker.position(this.x + 10, this.y + 10);
+    this.colourPicker.size(this.w - 20, this.h - 20);
+    this.colourPicker.hide();
+  }
+
+  draw() {
+    if (this.enabled) {
+      fill(settings.uiColour);
+      rect(this.x, this.y, this.w, this.h, this.corner);
+      
+      this.colourPicker.show();
+      this.colour = this.colourPicker.color();
     }
-  if (shootsButton.isPressed(mouseX, mouseY)) {
-      gameState = "shoots"
-      return;
-    }
-  if (rootsButton.isPressed(mouseX, mouseY)) {
-      gameState = "roots"
-      return;
-    }
+  }
+
+  getColour() {
+    this.colour = this.colourPicker.color();
+    return this.colour;
+  }
+
+  changeColour(newColour) {
+    this.colour = newColour;
+    // this.colourPicker.color(this.colour);
+    this.colourPicker.value(this.colour.toString('#rrggbb'))
+    return;
+  }
+
+  disable() {
+    this.enabled = false;
+    this.colourPicker.hide();
+    return this.enabled;
+    // stops the button from being seen and functional
+  }
 }
 
-let gameState = "home"
-let homeButton;
-let shootsButton;
-let rootsButton;
-
-  buttonInitialise();
-  if (gameState == "home") {
-    background(190, 240, 200);
+class SliderButton extends Button {
+  constructor(x, y, w, h, label, minValue, maxValue, startingValue) {
+    let corner = 10;
+    super(x, y, w, h, corner, label);
+    //calls parent class
+    this.minValue = minValue;
+    this.maxValue = maxValue;
+    this.startingValue = startingValue;
+    this.step = this.maxValue / 10; // step size for the slider, can be adjusted as needed
+    this.slider = createSlider(this.minValue, this.maxValue, this.startingValue, this.step);
+    this.slider.position(this.x + 10, this.y + this.h / 2 ); // position the slider in the middle of the button
+    this.slider.size(this.w - 20); // make the slider slightly smaller than the button width
+    this.slider.hide();
   }
-  if (gameState == "shoots") {
-    background(87, 217, 137);
+
+  draw() {
+    if (this.enabled) {
+      fill(settings.uiColour);
+      rect(this.x, this.y, this.w, this.h, this.corner);
+      
+      textAlign(CENTER, CENTER);
+      textSize(16);
+      fill(0);
+      text(this.label + ": " + this.slider.value(), this.x + this.w / 2, this.y + this.h / 2 - 10);
+
+      this.slider.show();
+    }
   }
-  if (gameState == "roots") {
-    background(150, 130, 90);
+
+  getValue() {
+    return this.slider.value();
   }
 
-    
+  disable() {
+    this.enabled = false;
+    this.slider.hide();
+    return this.enabled;
+    // stops the button from being seen and functional
+  }
+}
 
-
-homeButton.enable();
-  homeButton.draw();
-  //rect(20, 80, 40, 40, 10); pause / setteings / home
-  shootsButton.enable();
-  shootsButton.draw();
-  //rect(20, 140, 40, 40, 10); shoots
-  rootsButton.enable();
-  rootsButton.draw();
-  //rect(20, 200, 40, 40, 10); roots **/
+// game.volumeSlider = createSlider(0.0, 1.0, 0.5, 0.1);
+// game.volumeSlider.position(width/3, height/2);
+// game.volumeSlider.size(width/3);
+// game.volumeSlider.hide();
