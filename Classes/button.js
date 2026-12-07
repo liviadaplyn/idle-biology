@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 05/12/2026
+Last updated: 06/12/2026
 This code defines the Button class
 This class creates a button with a label and a hit box. 
 It can be enabled or disabled, and the appearance changes depending on the state.
@@ -28,6 +28,7 @@ class Button {
     // appearance changes depending on enabled state
     if (this.enabled) {
       fill(settings.uiColour);
+      noStroke();
       rect(this.x, this.y, this.w, this.h, this.corner);
       fill(0);
       textAlign(CENTER, CENTER);
@@ -88,9 +89,8 @@ class Arrow extends Button {
 
   draw() {
     if (this.enabled) {
-      stroke(255);
-      strokeWeight(3);
-      fill(settings.uiColour);
+      fill(settings.avatarColour);
+      stroke(0);
       triangle(
         this.x,
         this.y,
@@ -138,12 +138,11 @@ class Ellipse extends Button {
   draw() {
     // appearance changes depending on enabled state
     if (this.enabled) {
-      fill(settings.uiColour);
-      strokeWeight(3);
-      stroke(255);
+      fill(settings.avatarColour);
+      stroke(0);
       ellipse(this.x, this.y, this.w, this.h);
-      strokeWeight(1);
-      fill(255);
+      fill(0);
+      noStroke();
       textAlign(CENTER, CENTER);
       text(this.label, this.x, this.y+1);
       //draws ellipse with label centered
@@ -183,6 +182,7 @@ class TextButton extends Button {
   draw() {
     if (this.enabled) {
       fill(settings.uiColour);
+      noStroke();
       rect(this.x, this.y, this.w, this.h, this.corner);
       fill(0);
       textAlign(CENTER, CENTER);
@@ -242,6 +242,7 @@ class ColourButton extends Button {
   draw() {
     if (this.enabled) {
       fill(settings.uiColour);
+      noStroke();
       rect(this.x, this.y, this.w, this.h, this.corner);
       
       this.colourPicker.show();
@@ -287,6 +288,7 @@ class SliderButton extends Button {
   draw() {
     if (this.enabled) {
       fill(settings.uiColour);
+      noStroke();
       rect(this.x, this.y, this.w, this.h, this.corner);
       
       textAlign(CENTER, CENTER);
@@ -310,7 +312,75 @@ class SliderButton extends Button {
   }
 }
 
-// game.volumeSlider = createSlider(0.0, 1.0, 0.5, 0.1);
-// game.volumeSlider.position(width/3, height/2);
-// game.volumeSlider.size(width/3);
-// game.volumeSlider.hide();
+class TutorialCard extends Button {
+  constructor(x, y, w, h, title, type, description) {
+    let corner = 10;
+    super(x, y, w, h, corner, title);
+    //calls parent class
+    this.type = type;
+    // type can be start, middle or end, which determines the button's function in the tutorial
+    this.description = description;
+
+    this.exitButton = new Ellipse(this.x + this.w - 5, this.y + 5, 30, 30, "X");
+    this.leftArrow = new Arrow(this.x - 10, this.y + this.h / 2 - 15, -30, 30, "left", "<");
+    this.rightArrow = new Arrow(this.x + this.w + 10, this.y + this.h / 2 - 15, 30, 30, "right", ">");
+  }
+
+  draw() {
+    if (this.enabled) {
+      fill(settings.avatarColour);
+      stroke(0);
+      strokeWeight(1);
+      rect(this.x, this.y, this.w, this.h, this.corner);
+      
+      textAlign(CENTER, CENTER);
+      textSize(16);
+      fill(0);
+      noStroke();
+      text(this.label, this.x + this.w / 2, this.y + 20);
+      textAlign(CENTER, TOP);
+      textSize(11);
+      text(this.description, this.x + this.w / 2, this.y + 35);
+      // draws the button with title and description
+
+      this.exitButton.enable();
+      this.exitButton.draw();
+
+      if (this.type == "start") {
+        // if the button is a start button, it will start the tutorial when pressed
+        this.rightArrow.enable();
+        this.rightArrow.draw();
+      }
+      else if (this.type == "middle") {
+        // if the button is a middle button, it will go to the next step of the tutorial when pressed
+        this.leftArrow.enable();
+        this.leftArrow.draw();
+        this.rightArrow.enable();
+        this.rightArrow.draw();
+      }
+      else if (this.type == "end") {
+        // if the button is an end button, it will end the tutorial when pressed
+        this.leftArrow.enable();
+        this.leftArrow.draw();
+      }
+    }
+  }
+
+  isPressed(mousex, mousey) {
+    if (!this.enabled) return false;
+    //can only be pressed if enabled
+    if (this.exitButton.isPressed(mousex, mousey)) {
+      clickSfx.play();
+      return "exit";
+    }
+    if (this.leftArrow.isPressed(mousex, mousey)) {
+      clickSfx.play();
+      return "left";
+    }
+    if (this.rightArrow.isPressed(mousex, mousey)) {
+      clickSfx.play();
+      return "right";
+    }
+    return false;
+  }
+}

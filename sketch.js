@@ -1,6 +1,6 @@
 /*
 Created by: Liv Daplyn
-Last updated: 05/12/2026
+Last updated: 06/12/2026
 This code defines the main sketch
 This is were the code starts from and each class and data in brought into
 and interacts from. 
@@ -24,7 +24,7 @@ let buttonsConstant = [
   new Button(15, 275, 45, 45, 10, "📖"), // Journal button
   new Button(15, 335, 45, 45, 10, "⚙️"), // Settings button
   new Button(60, 95, 45, 45, 10, "📊"), // Stats button
-  new Button(60, 155, 45, 45, 10, "🔄") // Reset button
+  new Button(60, 155, 45, 45, 10, "🔄"), // Reset button
 ];
 
 
@@ -161,7 +161,7 @@ function draw() {
   }
 
   settings.updateVolumes(); // Update the audio volumes based on user input
-
+  settings.tutorial.draw();
 }
 
 function drawUpgrades() {

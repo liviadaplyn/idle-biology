@@ -59,6 +59,10 @@ class Settings {
     this.profileButton;
     this.colourButton;
     this.colourResetButton;
+
+    //TUTORIAL
+    this.tutorial = new Tutorial();
+    this.startTutorial;
     }
 
     // --- AUDIO ---
@@ -161,6 +165,7 @@ class Settings {
         this.colourButton = new Button(240, 100, 60, 45, 10, "🎨");
         this.colourResetButton = new Button(165, 420, 75, 45, 10, "🔄");
         this.muteButton = new Button(90, 465, 200, 45, 10, "Mute 🔇");
+        this.startTutorial = new Button(90, 360, 275, 45, 10, "Start Tutorial")
 
         this.editUsername = new TextButton(165, 240, 200, 45, "Username", this.username);
         this.editPlantName = new TextButton(165, 300, 200, 45, "Plant Name", this.plantName);
@@ -206,12 +211,16 @@ class Settings {
             this.toggleMute();
             return;
         }
+        if (this.startTutorial.isPressed(mouseX, mouseY)) { // Start tutorial button
+            this.tutorial.start();
+        }
         if (this.editUsername.isPressed(mouseX, mouseY)) { // Edit Username button
             return;
         }
         if (this.editPlantName.isPressed(mouseX, mouseY)) { // Edit Plant Name button
             return;
         }
+        this.tutorial.mouseClicked();
         return;
     }
 
@@ -261,6 +270,10 @@ class Settings {
         this.hideAudio();
         this.hideProfile();
         this.hideColour();
+
+        this.audioButton.disable();
+        this.profileButton.disable();
+        this.colourButton.disable();
     }
 
     drawAudio() {
@@ -296,6 +309,7 @@ class Settings {
         this.bgmSlider.disable();
         this.clickSlider.disable();
         this.levelSlider.disable();
+        this.muteButton.disable();
     }
 
     drawProfile() {
@@ -335,12 +349,17 @@ class Settings {
         // Plant name editing button.
         this.editPlantName.enable();
         this.editPlantName.draw();
+
+        // Tutorial
+        this.startTutorial.enable();
+        this.startTutorial.draw();
     }
     hideProfile() {
         // Hide the input field when not in the Profile settings screen
         this.editUsername.disable();
         this.editPlantName.disable();
         this.avatarColourPicker.disable();
+        this.startTutorial.disable();
     }
 
     drawColour() {
