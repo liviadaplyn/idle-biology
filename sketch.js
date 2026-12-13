@@ -59,7 +59,6 @@ function setup() {
 
   settings = new Settings(bgm, clickSfx, levelUpSfx);
   settings.buttons();
-  settings.loadSettings(); // Load the settings from local storage if they exist
 
   loadGame(); // Load the game state from local storage if it exists
 
@@ -138,11 +137,9 @@ function keyPressed() {
 function draw() {
   saveGame(); // Save the game state to local storage on each frame
 
-  // plant = map.currentPlant;
-  
   // Main game loop
   background(settings.backgroundColours[currentScreen][0], settings.backgroundColours[currentScreen][1], settings.backgroundColours[currentScreen][2]);
-  
+
   if (currentScreen == "Home") {
     drawHomePlantVisual(
       width / 2,
@@ -211,7 +208,7 @@ function drawJournalEntries() {
   // Draw the journal entries on the screen
   for (let i = 0; i < ENTRY_POOL.length; i++) {
     if (currentScreen == "Journal") {
-        ENTRY_POOL[i].draw();
+      ENTRY_POOL[i].draw();
     }
   }
 }
@@ -242,8 +239,8 @@ function screenOverlay() {
   textAlign(LEFT, CENTER);
   textSize(12);
   text("Level: " + plant.level + " . " + plant.xp + "\nHealth: " + plant.health, 30, 40);
-  text("Glucose: " + int(plant.glucose), width / 4 + 50, 20 + 25/2);
-  text("Water: " + int(plant.water), (width / 4 + 40) * 2, 20 + 25/2);
+  text("Glucose: " + int(plant.glucose), width / 4 + 50, 20 + 25 / 2);
+  text("Water: " + int(plant.water), (width / 4 + 40) * 2, 20 + 25 / 2);
 }
 
 
@@ -291,52 +288,25 @@ function triggerEvent() {
 
 // ----- Game Save and Load Functions -----
 function saveGame() {
-  // Save the current game state to local storage
-  // const gameSave = {
-  //   plant: {
-  //     name: plant.name,
-  //     level: plant.level,
-  //     xp: plant.xp,
-  //     glucose: plant.glucose,
-  //     water: plant.water,
-  //     minerals: plant.minerals,
-  //     glucoseRate: plant.glucoseRate,
-  //     waterRate: plant.waterRate,
-  //     mineralRate: plant.mineralRate,
-  //     transpirationRate: plant.transpirationRate,
-  //     light: plant.light,
-  //     co2: plant.co2,
-  //     health: plant.health,
-  //     growth: plant.growth,
-  //     season: plant.season,
-  //     dayCount: plant.dayCount,
-  //     lastSaved: new Date() // Update the last saved time to the current time
-  //   },
-  //   upgrades: UPGRADE_POOL.map( upgrade => ({
-  //     level: upgrade.currentLevel,
-  //     waterCost: upgrade.waterCost,
-  //     glucoseCost: upgrade.glucoseCost,
-  //     isUnlocked: upgrade.unLocked
-  //   }))
-  // };
-  // localStorage.setItem("gameSave", JSON.stringify(gameSave));
-
+  // saves plants via the map screen save
   mapScreen.save(); // saves the map and all the plants
   settings.saveSettings(); // Save the settings to local storage
 }
 function loadGame() {
   mapScreen.load(); // loads the map and the plants
-  // settings.loadSettings(); // Load the settings from local storage if they exist
+  settings.loadSettings(); // Load the settings from local storage if they exist
 }
 function resetGame() {
   // Reset the game state to its initial values
   plant = new Plant(0); // Reset the plant to a new instance
+  plantArray = [plant];
   for (let i = 0; i < UPGRADE_POOL.length; i++) {
     UPGRADE_POOL[i].currentLevel = 0; // Reset each upgrade's level
     UPGRADE_POOL[i].unLocked = false; // Lock all upgrades
   }
-  localStorage.removeItem("gameSave"); // Remove the saved game state from local storage
+  localStorage.clear(); // Remove the saved game state from local storage
 
+  mapScreen.reset();
   settings.resetSettings(); // Reset settings to default values
 }
 function calculateOfflineProgress(gameSave) {
@@ -344,7 +314,7 @@ function calculateOfflineProgress(gameSave) {
   const now = new Date();
   const lastSaved = new Date(gameSave.plant.lastSaved);
   const elapsedTime = (now - lastSaved) / 1000; // Time in seconds
-  
+
   // Calculate offline gains based on the plant's rates and elapsed time
   const offlineGlucoseGain = gameSave.plant.glucoseRate * elapsedTime;
   const offlineWaterGain = gameSave.plant.waterRate * elapsedTime;
@@ -354,7 +324,7 @@ function calculateOfflineProgress(gameSave) {
   gameSave.plant.glucose += offlineGlucoseGain;
   gameSave.plant.water += offlineWaterGain;
   gameSave.plant.minerals += offlineMineralGain;
-  
+
   // Update the last saved time to now
   gameSave.plant.lastSaved = now;
 }
@@ -376,7 +346,7 @@ function drawHomePlantVisual(x, y, level) {
   // Draw the ground as a rectangle covering the bottom half of the canvas
   noStroke();
   fill(settings.backgroundColours["Roots"][0], settings.backgroundColours["Roots"][1], settings.backgroundColours["Roots"][2]);
-  rect(-width / 2, 0, width, height / 2); 
+  rect(-width / 2, 0, width, height / 2);
 
   // Roots
   drawRoots(level);
@@ -393,7 +363,7 @@ function drawHomePlantVisual(x, y, level) {
   drawLeaves(plant.growth, leafCount);
 
   if (plant.glucose >= 500 || plant.water >= 500) {
-    drawFlower(-plant.growth); 
+    drawFlower(-plant.growth);
     // Draw the flower at the top of the stem, adjusted for growth
   }
 
@@ -402,7 +372,7 @@ function drawHomePlantVisual(x, y, level) {
 function calculateTargetGrowth() {
   // Calculate the target growth of the plant based on its level and the canvas size
   let maxGrowth = min(width, height) - 160;
-  let targetGrowth =  60 + plant.level * 6; // base size + growth per level
+  let targetGrowth = 60 + plant.level * 6; // base size + growth per level
   return min(targetGrowth, maxGrowth);
 }
 function drawRoots(level) {
@@ -467,14 +437,14 @@ function drawLeaves(growth, leafCount) {
   let leafColor = color(90, 180, 80);
   let leafSize = 15;
   //map(growth, 0, 300, 10, 45);
- 
+
   for (let i = 0; i < leafCount; i++) {
     // spread leaves evenly up the stem, alternating sides
     let t = (i + 1) / (leafCount + 1);
     let side = i % 2 === 0 ? 1 : -1;
     let leafY = -growth * t * 0.6;
     let leafX = side * (leafSize * 0.3);
- 
+
     push();
 
     // Translate to the leaf position and draw the leaf shape
@@ -528,13 +498,13 @@ function drawShootBackground() {
   drawXylem();
   drawPhloem();
   fill(212, 237, 168, 50);
-  rect(0, 0, width, height); 
+  rect(0, 0, width, height);
   // Draw a rectangle to cover the entire canvas to soften the colors and create a more cohesive background effect
-  drawShootParticles(); 
+  drawShootParticles();
   // Draw particles representing water and glucose movement
 }
-  function drawLeafCells() {
-  randomSeed(15); 
+function drawLeafCells() {
+  randomSeed(15);
   // Set a fixed random seed for consistent cell placement - stops them from moving around every frame
 
   // Draw a grid of leaf cells
@@ -548,13 +518,13 @@ function drawShootBackground() {
       strokeWeight(3);
       fill(116, 164, 66);
       // Draw a rectangle with rounded corners to represent the cell wall
-      rect(x, y, size, size, 10); 
+      rect(x, y, size, size, 10);
 
       // Draw the cell interior
       noStroke();
       fill(174, 206, 96, 200);
       // Draw a rectangle with rounded corners to represent the cell interior
-      rect(x + size * 0.1, y + size * 0.1, size * 0.8, size * 0.8, 8); 
+      rect(x + size * 0.1, y + size * 0.1, size * 0.8, size * 0.8, 8);
 
       // Chloroplasts around the edge of each cell
       drawChloroplasts(x, y, size);
@@ -562,7 +532,7 @@ function drawShootBackground() {
 
   }
 }
-  function drawChloroplasts(x, y, size) {
+function drawChloroplasts(x, y, size) {
   // Draw chloroplasts within a cell at position (x, y) with a given size
   noStroke();
   fill(97, 153, 56, 100);
@@ -579,7 +549,7 @@ function drawShootBackground() {
     ellipse(cx, cy, random(5, 15), random(5, 15));
   }
 }
-  function drawXylem() {
+function drawXylem() {
   // Draw the xylem tissue on the right side of the screen
   push();
   // Position
@@ -622,7 +592,7 @@ function drawShootBackground() {
 
   pop();
 }
-  function drawPhloem() {
+function drawPhloem() {
 
   push();
   // Position
@@ -695,7 +665,7 @@ function drawShootBackground() {
 
   pop();
 }
-  function drawShootParticles() {
+function drawShootParticles() {
 
   // Xylem water particles moving upwards
   push();
@@ -768,7 +738,7 @@ function drawShootBackground() {
     );
   }
 
-  
+
   // Glucose particles through root cell
   noStroke();
   // Glucose particles on the left side of the root
@@ -837,7 +807,7 @@ function drawRootBackground() {
   // Xylem carrying water
   drawRootXylem();
 }
-  function drawSoilParticles() {
+function drawSoilParticles() {
 
   randomSeed(25);
 
@@ -882,7 +852,7 @@ function drawRootBackground() {
     );
   }
 }
-  function drawRootTissue() {
+function drawRootTissue() {
 
   push();
 
@@ -900,7 +870,7 @@ function drawRootBackground() {
     height - 5,
     20
   );
- 
+
   // Inner root tissue
   stroke(142, 113, 77);
   strokeWeight(3);
@@ -908,7 +878,7 @@ function drawRootBackground() {
   //stroke(158, 129, 91);
 
   // Individual root cells
-    for (let i = 0; i < height / 85; i++) {
+  for (let i = 0; i < height / 85; i++) {
     strokeWeight(5);
     stroke(117, 91, 62);
     fill(184, 157, 117);
@@ -996,7 +966,7 @@ function drawRootBackground() {
   }
   pop();
 }
-  function drawRootXylem() {
+function drawRootXylem() {
 
   push();
 

@@ -89,11 +89,11 @@ class MapScreen {
             this.addNewPlant();
             return;
         }
-         for (let i = 0; i < this.plantArray.length; i++) {
+        for (let i = 0; i < this.plantArray.length; i++) {
             if (this.plantArray[i].pin.isPressed(mouseX, mouseY)) {
                 this.currentPlant = this.plantArray[i].name;
-                print("Switch to " + this.currentPlant.name);
-                plant = this.currentPlant;
+                print("Switch to " + this.currentPlant);
+                plant = this.plantArray[this.currentPlant];
                 return;
             }
         }
@@ -109,23 +109,19 @@ class MapScreen {
     }
 
     save() {
-        // for (let i = 0; i < this.plantArray.length; i++) {
-        //     this.plantArray[i].save();
-        // }
-
         const mapSave = {
             map: {
                 plantArray: this.plantArray,
                 arrayLength: this.plantArray.length,
                 currentPlant: this.currentPlant,
-                
+
             },
             newPlantButton: {
-                    level: this.newPlantButton.currentLevel,
-                    waterCost: this.newPlantButton.waterCost,
-                    glucoseCost: this.newPlantButton.glucoseCost,
-                    isUnlocked: this.newPlantButton.unLocked
-                }
+                level: this.newPlantButton.currentLevel,
+                waterCost: this.newPlantButton.waterCost,
+                glucoseCost: this.newPlantButton.glucoseCost,
+                isUnlocked: this.newPlantButton.unLocked
+            }
         };
 
         for (let i = 0; i < this.plantArray.length; i++) {
@@ -136,31 +132,57 @@ class MapScreen {
     }
 
     load() {
-        // const data = { name: "", glucose: 9};
-        // const newPlant = Plant.fromJson(data);
         const savedState = localStorage.getItem("Map Save");
         if (savedState) {
             const mapSave = JSON.parse(savedState);
-            // this.plantArray = mapSave.map.plantArray;
             this.currentPlant = mapSave.map.currentPlant;
-            // // this.newPlantButton.currentLevel = mapSave.newPlantButton.level;
-            // this.newPlantButton.waterCost = mapSave.newPlantButton.waterCost;
-            // this.newPlantButton.glucoseCost = mapSave.newPlantButton.glucoseCost;
-            // this.newPlantButton.isUnlocked = mapSave.newPlantButton.isUnlocked;
-            
+            // bug - new plant button isnt loaded or saved
 
-            for (let i = 0; i < mapSave.arrayLength; i++) {
-            this.plantArray[i].load(i);
-            this.pinX = random(this.x, this.x + this.w);
-            this.pinY = random(this.y, this.y + this.h);
-            this.plantArray[i].pin = new MapPin(this.pinX, this.pinY, 25, 25, i);
-        }
+            for (let i = 0; i < mapSave.map.arrayLength; i++) {
+                const savedState = localStorage.getItem("PlantSave: " + i);
+                if (savedState) {
+                    const plantSave = JSON.parse(savedState);
+                    const newPlant = new Plant(plantSave.plant.name);
+                    newPlant.load(plantSave);
+                    this.plantArray[i] = newPlant;
+                    this.pinX = random(this.x, this.x + this.w);
+                    this.pinY = random(this.y, this.y + this.h);
+                    this.plantArray[i].pin = new MapPin(this.pinX, this.pinY, 25, 25, i);
+                }
+            }
+            plant = this.plantArray[this.currentPlant];
         }
     }
 
     reset() {
-
+        // reset the plant array to have only one plant in it
         this.plantArray = [];
-        this.plantArray[0] = new Plant("My Plant"); // Create a new Plant object with the name "My Plant"
+        plant = new Plant(0)
+        this.plantArray = [plant];
+        this.currentPlant = 0;
+
+        // reset the new plant button
+        this.newPlantButton = new Upgrade(
+            90, // x
+            100, // y
+            "add_new_plant", // id
+            "New Plant", // name
+            "Adds a new plant to your collection!", // description
+            "MapScreen", // zone
+            500, // water cost
+            500, // glucose cost
+            1, // cost increase
+            (plant) => { }, // no effect manual call addNewPlant();
+            null, // No maximum level for this upgrade
+            0 // start level
+        );
+
+        // reset the plant pin
+        randomSeed(15);
+        for (let i = 0; i < this.plantArray.length; i++) {
+            this.pinX = random(this.x, this.x + this.w);
+            this.pinY = random(this.y, this.y + this.h);
+            this.plantArray[i].pin = new MapPin(this.pinX, this.pinY, 25, 25, i);
+        }
     }
 }
