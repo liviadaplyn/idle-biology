@@ -384,3 +384,52 @@ class TutorialCard extends Button {
     return false;
   }
 }
+
+class MapPin extends Button {
+  constructor(x, y, w, h, label) {
+    let corner = 10;
+    super(x, y, w, h, corner, label);
+    this.diameter = w;
+    this.radius = w / 2;
+  }
+
+  draw() {
+    if (this.enable) {
+      noStroke();
+      fill(settings.avatarColour);
+      circle(this.x, this.y, this.w,)
+      triangle(
+        this.x - this.radius, this.y+3,
+        this.x + this.radius, this.y+3,
+        this.x, this.y + this.diameter
+      );
+      fill(0);
+      noStroke();
+      textAlign(CENTER, CENTER);
+      textSize(11);
+      text(this.label, this.x, this.y)
+    }
+  }
+
+  isPressed(mousex, mousey) {    
+    if (!this.enabled) return false;
+    //can only be pressed if enabled
+    if (this.checkClick(mousex, mousey)) {
+      clickSfx.play();
+      return true;
+    }
+    return false;
+  }
+
+  checkClick(mousex, mousey) {
+    if (!this.enabled) return false;
+    //can only be pressed if enabled
+    return (
+      //hit box is the rectangle of the button with a 5 pixel margin
+      mousex > this.x - this.radius &&
+      mousex < this.x + this.radius &&
+      mousey > this.y - this.radius &&
+      mousey < this.y + this.radius
+    )
+  }
+}

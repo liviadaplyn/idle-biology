@@ -1,13 +1,18 @@
 /*
 Created by: Liv Daplyn
-Last updated: 06/12/2026
+Last updated: 09/12/2026
 This code defines the main sketch
 This is were the code starts from and each class and data in brought into
 and interacts from. 
 */
 
 // Global variables
-let plant = new Plant("My Plant"); // Create a new Plant object with the name "My Plant"
+let plant; // current plant selected
+let startPlant; // starting plant
+let plantArray; // array of plants the player owns
+let mapScreen;
+let settings;
+// above variables are intialised in the setup
 let activeEvent = null; // only one event at a time
 let currentScreen = "Home"; // Default screen is Home
 
@@ -15,7 +20,6 @@ let currentScreen = "Home"; // Default screen is Home
 let bgm;
 let clickSfx;
 let levelUpSfx;
-let settings;
 
 let buttonsConstant = [
   new Button(15, 95, 45, 45, 10, "🏠"), // Home button
@@ -25,6 +29,7 @@ let buttonsConstant = [
   new Button(15, 335, 45, 45, 10, "⚙️"), // Settings button
   new Button(60, 95, 45, 45, 10, "📊"), // Stats button
   new Button(60, 155, 45, 45, 10, "🔄"), // Reset button
+  new Button(15, 395, 45, 45, 10, "🗺️"), // Map screen button
 ];
 
 
@@ -46,6 +51,12 @@ function setup() {
   clickSfx.setVolume(0.5);
   levelUpSfx.setVolume(0.3);
 
+  startPlant = new Plant(0); // Create a new Plant object with the name "My Plant"
+  plantArray = [startPlant];
+  plant = startPlant;
+
+  mapScreen = new MapScreen(plantArray);
+
   settings = new Settings(bgm, clickSfx, levelUpSfx);
   settings.buttons();
   settings.loadSettings(); // Load the settings from local storage if they exist
@@ -65,15 +76,16 @@ function windowResized() {
   for (let i = 0; i < ENTRY_POOL.length; i++) {
     ENTRY_POOL[i].windowResized(window.innerWidth - 150); // Update journal entry widths based on new window size
   }
+  mapScreen.windowResize(window.innerWidth, window.innerHeight);
 }
 function mouseClicked() {
   // Check if a button was clicked and trigger the corresponding action
-  for (let i = 0; i < UPGRADE_POOL.length; i++) {
+  /**for (let i = 0; i < UPGRADE_POOL.length; i++) {
     if (UPGRADE_POOL[i].isPressed(mouseX, mouseY)) {
       UPGRADE_POOL[i].purchase(plant);
       return;
     }
-  }
+  }**/
   if (buttonsConstant[0].isPressed(mouseX, mouseY)) { // Home button
     currentScreen = "Home";
     // Change background color for Home screen
@@ -108,7 +120,14 @@ function mouseClicked() {
     resetGame(); // Call the resetGame function to reset the game state
     return;
   }
+  if (buttonsConstant[7].isPressed(mouseX, mouseY)) { // Map button
+    currentScreen = "MapScreen";
+    // Change background color for Settings screen
+    return;
+  }
+  plant.mouseClicked(mouseX, mouseY);
   settings.mouseClicked(mouseX, mouseY);
+  mapScreen.mouseClicked(mouseX, mouseY);
 }
 function keyPressed() {
   settings.keyPressed(keyCode);
@@ -118,6 +137,8 @@ function keyPressed() {
 // ----- Drawing Functions -----
 function draw() {
   saveGame(); // Save the game state to local storage on each frame
+
+  // plant = map.currentPlant;
   
   // Main game loop
   background(settings.backgroundColours[currentScreen][0], settings.backgroundColours[currentScreen][1], settings.backgroundColours[currentScreen][2]);
@@ -138,10 +159,17 @@ function draw() {
   else if (currentScreen == "Settings") {
     settings.draw(); // Draw the settings screen
   }
+  else if (currentScreen == "MapScreen") {
+    mapScreen.draw(); // Draw the map screen
+  }
 
   // Hide the settings screen if the current screen is not "Settings"
   if (currentScreen != "Settings") {
     settings.hideDraw(); // Hide the settings screen
+  }
+  // Hide the map buttons if the current screen is not "MapScreen"
+  if (currentScreen != "MapScreen") {
+    mapScreen.hide(); // Hide the map screen
   }
 
   // Update button positions on the right based on current window size
@@ -153,7 +181,7 @@ function draw() {
   // Update plant state
   plant.update();
 
-  drawUpgrades();
+  plant.drawUpgrades();
   drawJournalEntries();
 
   if (activeEvent) {
@@ -264,73 +292,45 @@ function triggerEvent() {
 // ----- Game Save and Load Functions -----
 function saveGame() {
   // Save the current game state to local storage
-  const gameSave = {
-    plant: {
-      name: plant.name,
-      level: plant.level,
-      xp: plant.xp,
-      glucose: plant.glucose,
-      water: plant.water,
-      minerals: plant.minerals,
-      glucoseRate: plant.glucoseRate,
-      waterRate: plant.waterRate,
-      mineralRate: plant.mineralRate,
-      transpirationRate: plant.transpirationRate,
-      light: plant.light,
-      co2: plant.co2,
-      health: plant.health,
-      growth: plant.growth,
-      season: plant.season,
-      dayCount: plant.dayCount,
-      lastSaved: new Date() // Update the last saved time to the current time
-    },
-    upgrades: UPGRADE_POOL.map( upgrade => ({
-      level: upgrade.currentLevel,
-      waterCost: upgrade.waterCost,
-      glucoseCost: upgrade.glucoseCost,
-      isUnlocked: upgrade.unLocked
-    }))
-  };
-  localStorage.setItem("gameSave", JSON.stringify(gameSave));
+  // const gameSave = {
+  //   plant: {
+  //     name: plant.name,
+  //     level: plant.level,
+  //     xp: plant.xp,
+  //     glucose: plant.glucose,
+  //     water: plant.water,
+  //     minerals: plant.minerals,
+  //     glucoseRate: plant.glucoseRate,
+  //     waterRate: plant.waterRate,
+  //     mineralRate: plant.mineralRate,
+  //     transpirationRate: plant.transpirationRate,
+  //     light: plant.light,
+  //     co2: plant.co2,
+  //     health: plant.health,
+  //     growth: plant.growth,
+  //     season: plant.season,
+  //     dayCount: plant.dayCount,
+  //     lastSaved: new Date() // Update the last saved time to the current time
+  //   },
+  //   upgrades: UPGRADE_POOL.map( upgrade => ({
+  //     level: upgrade.currentLevel,
+  //     waterCost: upgrade.waterCost,
+  //     glucoseCost: upgrade.glucoseCost,
+  //     isUnlocked: upgrade.unLocked
+  //   }))
+  // };
+  // localStorage.setItem("gameSave", JSON.stringify(gameSave));
 
+  mapScreen.save(); // saves the map and all the plants
   settings.saveSettings(); // Save the settings to local storage
 }
 function loadGame() {
-  // Load the game state from local storage, if it exists
-  const savedState = localStorage.getItem("gameSave");
-  if (savedState) {
-    const gameSave = JSON.parse(savedState);
-    calculateOfflineProgress(gameSave); // Calculate offline progress before loading the saved state
-    plant.name = gameSave.plant.name;
-    plant.level = gameSave.plant.level;
-    plant.xp = gameSave.plant.xp;
-    plant.glucose = gameSave.plant.glucose;
-    plant.water = gameSave.plant.water;
-    plant.minerals = gameSave.plant.minerals;
-    plant.glucoseRate = gameSave.plant.glucoseRate;
-    plant.waterRate = gameSave.plant.waterRate;
-    plant.mineralRate = gameSave.plant.mineralRate;
-    plant.transpirationRate = gameSave.plant.transpirationRate;
-    plant.light = gameSave.plant.light;
-    plant.co2 = gameSave.plant.co2;
-    plant.health = gameSave.plant.health;
-    plant.growth = gameSave.plant.growth;
-    plant.season = gameSave.plant.season;
-    plant.dayCount = gameSave.plant.dayCount;
-    plant.lastSaved = gameSave.plant.lastSaved;
-    for (let i = 0; i < UPGRADE_POOL.length; i++) {
-      UPGRADE_POOL[i].currentLevel = gameSave.upgrades[i].level;
-      UPGRADE_POOL[i].waterCost = gameSave.upgrades[i].waterCost;
-      UPGRADE_POOL[i].glucoseCost = gameSave.upgrades[i].glucoseCost;
-      UPGRADE_POOL[i].unLocked = gameSave.upgrades[i].isUnlocked;
-    }
-  }
-
+  mapScreen.load(); // loads the map and the plants
   // settings.loadSettings(); // Load the settings from local storage if they exist
 }
 function resetGame() {
   // Reset the game state to its initial values
-  plant = new Plant("My Plant"); // Reset the plant to a new instance
+  plant = new Plant(0); // Reset the plant to a new instance
   for (let i = 0; i < UPGRADE_POOL.length; i++) {
     UPGRADE_POOL[i].currentLevel = 0; // Reset each upgrade's level
     UPGRADE_POOL[i].unLocked = false; // Lock all upgrades

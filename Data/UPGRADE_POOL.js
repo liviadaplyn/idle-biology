@@ -212,11 +212,11 @@ const UPGRADE_POOL = [
     ),
     new Upgrade(
         100, 
-        600,
+        200,
         "immune_response", 
         "Immune Response", 
         "Enhances the plant's immune system, improving its ability to defend against pathogens and pests.",
-        "Shoots", 
+        "Home", 
         100, 
         100, 
         1.5, 
@@ -242,5 +242,5 @@ const UPGRADE_POOL = [
         }, 
         null, // No maximum level for this upgrade
         0
-    ),
+    )
 ]

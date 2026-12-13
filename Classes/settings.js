@@ -27,7 +27,7 @@ class Settings {
 
     //PROFILE
     this.username = "Player";
-    this.plantName = "Plant";
+    this.plantName = plant.name;
     this.avatarColour = color(255, 255, 255); // Default avatar colour
     this.inputFeedback = null;
     this.editUsername;
@@ -36,11 +36,12 @@ class Settings {
 
     //COLOUR
     this.backgroundColours = {
-        Home: [120, 190, 200],
+        Home: [112, 193, 222],
         Shoots: [176, 205, 108],
         Roots: [50, 50, 50],
         Journal: [200, 200, 240],
         Settings: [180, 187, 191],
+        MapScreen: [112, 193, 222],
         Stats: [180, 180, 180]
     }; // Default background color
     this.glucoseColour = color(255, 221, 94, 100); // Default colour for glucose display
@@ -129,6 +130,7 @@ class Settings {
         this.lengthLimit = 6;
         if (newName.length >= 1 && newName.length <= this.lengthLimit) {
             this.plantName = newName;
+            plant.name = this.plantName;
             this.inputFeedback = "Plant name updated!";
 
             this.editPlantName.editing = false;
